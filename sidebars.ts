@@ -601,6 +601,9 @@ const sidebars: SidebarsConfig = {
             "openCenter/openApi/dataTaskApi/api_datajob_precheckdetail",
             "openCenter/openApi/dataTaskApi/api_datajob_create",
             "openCenter/openApi/dataTaskApi/api_datajob_createwithpackage",
+            "openCenter/openApi/dataTaskApi/api_datajob_jarpackage_list",
+            "openCenter/openApi/dataTaskApi/api_datajob_jarpackage_upload",
+            "openCenter/openApi/dataTaskApi/api_datajob_jarpackage_active",
             "openCenter/openApi/dataTaskApi/api_datajob_updatedesc",
             "openCenter/openApi/dataTaskApi/api_datajob_updatelevel",
             "openCenter/openApi/dataTaskApi/api_datajob_updatetransferobjnew",
@@ -642,6 +645,7 @@ const sidebars: SidebarsConfig = {
       "type": "category",
       "label": "Release Note",
       "items": [
+        "releaseNote/rn-bladepipe-1-13-0",
         "releaseNote/rn-bladepipe-1-12-0",
         "releaseNote/rn-bladepipe-1-11-0",
         "releaseNote/rn-bladepipe-1-10-0",
