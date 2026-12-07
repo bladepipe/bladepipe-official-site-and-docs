@@ -9,7 +9,7 @@ tags:
 image: /img/blog/data_insights/sql_server_database_migration.png
 ---
 
-A **SQL Server database migration** moves schemas, data, and supporting objects to a new SQL Server, Azure SQL, PostgreSQL, or another platform.
+A **SQL Server database migration**—sometimes referred to more broadly as **SQL Server data migration**—moves schemas, data, and supporting objects to a new SQL Server, Azure SQL, PostgreSQL, or another platform.
 
 Use native backup and restore for a SQL Server-to-SQL Server move with an acceptable maintenance window. For a different database engine, convert the schema first. To minimize downtime, combine a full load with change data capture (CDC), then pause writes briefly for validation and cutover.
 
@@ -17,7 +17,7 @@ Use native backup and restore for a SQL Server-to-SQL Server move with an accept
 
 ## SQL Server Database Migration at a Glance
 
-Choose the migration method based on the destination and the maximum acceptable downtime:
+Choose a **SQL Server migration** method based on the destination and the maximum acceptable downtime:
 
 | Migration scenario | Recommended starting point | Typical downtime | Main consideration |
 | --- | --- | --- | --- |
@@ -105,21 +105,23 @@ Available approaches include Azure Database Migration Service, migration experie
 
 ### 5. Full Load Plus CDC
 
-For low downtime, copy existing data and continuously apply new inserts, updates, and deletes while the source remains online.
+To keep downtime low, copy existing data and keep applying new inserts, updates, and deletes while the source stays online.
 
 The process has five stages:
 
 1. Prepare or convert the target schema.
 2. Start capturing changes from a consistent position.
 3. Perform the initial full load.
-4. Apply accumulated and ongoing changes to the target.
-5. Stop writes briefly, allow replication lag to reach zero, validate, and switch the application.
+4. Apply backlogged and ongoing changes to the target.
+5. Pause writes briefly, wait for replication lag to hit zero, validate, then switch the app.
 
-SQL Server's native [Change Data Capture](sql_server_change_data_capture.md) records inserts, updates, and deletes in change tables. A migration platform can consume those changes and deliver them to the destination as part of a managed full-plus-incremental workflow. For high-traffic systems, it may also be possible to [read SQL Server CDC from an Always On readable replica](sql_server_cdc_readable_replica.md) to reduce capture work on the primary, subject to the SQL Server topology and tool support.
+SQL Server's native [Change Data Capture](sql_server_change_data_capture.md) records inserts, updates, and deletes in change tables. A **SQL Server migration service** that supports the source and target can consume those changes as part of a managed full-load-plus-incremental workflow. For high-traffic systems, you may also be able to read [SQL Server CDC from an Always On readable replica](sql_server_cdc_readable_replica.md) to cut capture work on the primary—depending on your SQL Server topology and tool support.
 
-**Best for:** Large production databases, heterogeneous database migration, and workloads that need a short final write pause.
+**Best for:** large production databases, heterogeneous migrations, and workloads that need a short final write pause.
 
-**Limitations:** CDC reduces downtime but adds coordination. Teams must manage transaction log or CDC retention, schema changes, replication lag, target write conflicts, and the exact cutover sequence.
+**Limitations:** CDC reduces downtime but adds coordination. Teams still have to manage transaction log or CDC retention, schema changes, replication lag, target write conflicts, and the exact cutover sequence.
+
+If your migration needs **full load plus ongoing SQL Server CDC**, test the workflow on representative tables before you plan cutover. [Start a free BladePipe Cloud trial](https://www.bladepipe.com/register/) or [deploy the self-hosted Community Edition](https://www.bladepipe.com/docs/productOP/onPremise/installation/install_all_in_one_docker/).
 
 ## How to Migrate a SQL Server Database in 7 Steps
 

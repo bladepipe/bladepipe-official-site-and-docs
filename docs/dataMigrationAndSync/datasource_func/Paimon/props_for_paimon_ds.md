@@ -1,63 +1,155 @@
 ---
 id: props_for_paimon_ds
 title: Add a Paimon DataSource
-description: It describes how to configure when adding Paimon as a connector in BladePipe.
+description: Configure self-managed Paimon and Alibaba Cloud DLF data sources in BladePipe.
 ---
 
-This page explains the configuration required when adding a Paimon DataSource.
+In a filesystem catalog, the warehouse URI points to the directory that stores Paimon table metadata and data files. Alibaba Cloud Data Lake Formation (DLF) uses a REST catalog, where the warehouse value is the DLF catalog name.
 
-BladePipe only supports the **filesystem** catalog mode, which is compatible with various stores such as Amazon S3, MinIO, HDFS, and local file systems.
+## Add the data source {#configuration-explaination}
 
-## Configuration Explaination
+In **DataSource**, click **Add DataSource**.
 
-Click **DataSource** > **Add DataSource**. Select **Paimon** under **Self Maintenance**.
+- For self-managed Paimon, select **Paimon** under **Self-managed**.
+- For Alibaba Cloud DLF, select **Alibaba Cloud**, set **Method** to **Manually Fill**, and select **DataLakeFormation**.
 
-### General Configuration
+### General configuration
 
-- **Address**: Fill in the catalog service endpoint based on the storage location specified by the Warehouse. 
+- For self-managed Paimon, select the Paimon version you use in **Version**.
+- In **Host**, enter the service hostname. Include a port if the service requires one.
+- In **Description**, enter a description that identifies the data source.
+- Set **Physical Region** if you want to label the data source by location.
 
-  - **Amazon S3**: Fill in the S3 endpoint, for example, `s3.<aws_s3_region_code>.amazonaws.com`
-  - **MinIO**: Fill in the MinIO endpoint, for example, `localhost:9000`
-  - **Local file system**: Fill in `localhost`
-  - **HDFS**: Fill in `localhost`
+For self-managed Paimon on object storage, select **AK/SK** under **Authentication**. For object storage and DLF, enter the service credentials in **AccessKey** and **SecretKey**.
 
-- **Version**: Select the exact Paimon version. 
+### Parameter configuration
 
-- **Description**: Add a description to easily identify the DataSource. 
+- **metastoreType**. Select **filesystem** for the self-managed examples and **rest** for DLF.
+- **httpsEnabled**. Turn this on for HTTPS or off for HTTP when connecting to Amazon S3, MinIO, Huawei Cloud OBS, Alibaba Cloud OSS, or DLF. Set the protocol for Tencent Cloud COS in **catalogProps**.
+- **warehouse**. Enter the full URI for a filesystem catalog or the catalog name for DLF.
+- **catalogProps**. Enter a JSON object when you need to pass extra settings. If your BladePipe version takes S3 credentials here, use `s3.access-key` and `s3.secret-key`.
 
-- **Physical Region**: Select a region closer to the place where Catalog is deployed or keep the default value. It is used for identification. 
+## Configuration examples
 
-## Parameter Configuration
+Replace the example values with your region, host, bucket, and warehouse details.
 
-- **httpsEnabled**: If the Catalog is AWS Glue, this parameter must be set to true. For the other types, set this value based on whether SSL is enabled for the deployed Catalog service. 
+<div style={{ overflowWrap: 'anywhere' }}>
 
-- **warehouse**: Specify the root directory URI of the Paimon warehouse. All table metadata and data files will be stored under this directory. 
+### Amazon S3
 
-  - **Example for Amazon S3**: `s3://<your_bucket_name>/path/to/warehouse`
-  - **Example for MinIO**: `s3://<your_bucket_name>/path/to/warehouse`
-  - **Example for HDFS**: `hdfs://<your_namenode_host>:<port>/path/to/warehouse`
-  - **Example for local file system**: `file:///path/on/your/machine`
+| Field | Example value |
+| --- | --- |
+| Host | s3.ap-southeast-1.amazonaws.com |
+| httpsEnabled | On |
+| warehouse | s3://example-bucket/paimon/warehouse/ |
 
-- **metastoreType**: Enable the file system mode. Currently, only filesystem is supported.
+Use the S3 endpoint for the bucket’s region. Enter the following JSON in **catalogProps** to use virtual-hosted-style access.
 
-- **catalogProps**: The configuration varies for different catalogs. Examples are provided below (replace values inside `<>` with actual ones): 
-  
-  - **AWS S3**
+```json
+{
+  "s3.path-style-access": "false"
+}
+```
 
-  ```json
-  {   
-    "s3.access-key": "<aws_s3_iam_user_access_key>",
-    "s3.secret-key": "<aws_s3_iam_user_secret_key>",
-    "s3.path-style-access": "true"
-  }
-  ```
-  
-  - **MinIO**
+### MinIO
 
-  ```json
-  {
-    "s3.access-key": "<minio_user>",
-    "s3.secret-key": "<minio_password>",
-    "s3.path-style-access": "true"
-  }
-  ```
+| Field | Example value |
+| --- | --- |
+| Host | minio.example.com:9000 |
+| httpsEnabled | Off for HTTP, on for HTTPS |
+| warehouse | s3://example-bucket/paimon/warehouse/ |
+
+Use a MinIO host and port that your BladePipe nodes can reach. If your MinIO deployment uses path-style access, enter the following JSON in **catalogProps**.
+
+```json
+{
+  "s3.path-style-access": "true"
+}
+```
+
+### Huawei Cloud OBS
+
+| Field | Example value |
+| --- | --- |
+| Host | obs.cn-north-4.myhuaweicloud.com |
+| httpsEnabled | On |
+| warehouse | s3://example-bucket/paimon/warehouse/ |
+
+Use the OBS endpoint for the bucket’s region. The client takes the bucket name from **warehouse** and adds it to the request hostname. Periods in the bucket name cause certificate verification to fail with virtual-hosted-style access over HTTPS. See [OBS access rules](https://support.huaweicloud.com/intl/en-us/usermanual-obs/obs_41_0003.html) and [OBS bucket naming rules](https://support.huaweicloud.com/intl/en-us/usermanual-obs/en-us_topic_0045853662.html).
+
+Enter the following JSON in **catalogProps** to use virtual-hosted-style access.
+
+```json
+{
+  "s3.path-style-access": "false"
+}
+```
+
+### Alibaba Cloud OSS
+
+| Field | Example value |
+| --- | --- |
+| Host | oss-cn-hangzhou-internal.aliyuncs.com |
+| httpsEnabled | On |
+| warehouse | oss://example-bucket/paimon/warehouse/ |
+
+The example uses the Hangzhou internal endpoint. The BladePipe nodes must be able to reach the internal endpoint for the bucket’s region. Accounts that activated OSS on or after March 20, 2025 need a custom domain bound to the bucket to call data APIs over the public network for buckets in the Chinese mainland. See [OSS regions and endpoints](https://www.alibabacloud.com/help/en/oss/user-guide/regions-and-endpoints) and [OSS public endpoint policy](https://www.alibabacloud.com/help/en/oss/user-guide/0048-00000401).
+
+### Tencent Cloud COS
+
+| Field | Example value |
+| --- | --- |
+| Host | cos.ap-guangzhou.myqcloud.com |
+| warehouse | cosn://example-bucket-1250000000/paimon/warehouse/ |
+
+Use the COS endpoint for the bucket’s region. Include the APPID in the bucket name in **warehouse**. To use HTTPS, enter the following JSON in **catalogProps**.
+
+```json
+{
+  "fs.cosn.useHttps": "true"
+}
+```
+
+### HDFS
+
+| Field | Example value |
+| --- | --- |
+| Host | namenode.example.com:8020 |
+| Authentication | None |
+| warehouse | hdfs://namenode.example.com:8020/paimon/warehouse/ |
+
+If your HDFS cluster uses Kerberos, set **Authentication** to **Kerberos**. Enter the principal in **Account** and upload the **Kerberos Configuration File** and **Keytab file**.
+
+### Local file system
+
+| Field | Example value |
+| --- | --- |
+| Host | localhost |
+| Authentication | None |
+| warehouse | file:///data/paimon/warehouse/ |
+
+Make sure the warehouse path points to the same storage on the Sidecar and the Worker.
+
+### Alibaba Cloud DLF 2.0
+
+| Field | Example value |
+| --- | --- |
+| Host | cn-hangzhou-vpc.dlf.aliyuncs.com |
+| httpsEnabled | Off |
+| metastoreType | rest |
+| warehouse | my_catalog |
+| AccessKey | Alibaba Cloud AccessKey ID with access to the catalog |
+| SecretKey | Corresponding Alibaba Cloud AccessKey secret |
+
+The example uses the Hangzhou VPC Paimon REST endpoint over HTTP. In **warehouse**, enter the name of an existing catalog from the DLF console.
+
+BladePipe infers the region from a standard endpoint and uses DLF as the token provider. To set these values explicitly, enter the following JSON in **catalogProps**. Use the region of your endpoint. See [DLF REST catalog parameters](https://www.alibabacloud.com/help/en/dlf/dlf-2-0/developer-reference/api-overview).
+
+```json
+{
+  "dlf.region": "cn-hangzhou",
+  "token.provider": "dlf"
+}
+```
+
+</div>
