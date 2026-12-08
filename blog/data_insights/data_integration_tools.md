@@ -41,7 +41,7 @@ If you want the short version first, start with the workload you need to solve:
 
 ## Best Data Integration Tools for Source-to-Target Migration
 
-For the source-to-target projects, the shortlist should be based on latency, schema conversion, CDC support, validation, and cutover risk.
+For [source-to-target migration projects](best_data_migration_tools.md), the shortlist should be based on latency, schema conversion, CDC support, validation, and cutover risk.
 
 | Source-to-target need | What matters most | Tool categories to compare |
 | --- | --- | --- |
@@ -304,9 +304,7 @@ The data landscape in 2026 demands more than just connectivity. It demands **spe
 + **For flexibility and customization**, open-source platforms like **Airbyte** are ideal.
 + **For a managed cloud solution**, **Fivetran**, **Skyvia**, or **Qlik** can be considered.
 
-If your team needs **sub-second replication, schema evolution, and verifiable data integrity** across systems, **BladePipe** provides a no-code/low-code way to make your data always ready for analytics and AI.
-
-[**Try BladePipe for free**](https://www.bladepipe.com/) to see how fast your pipelines can be.
+If your team needs **sub-second replication, schema evolution, and verifiable data integrity** across systems, **BladePipe** provides a no-code/low-code way to make your data ready for analytics and AI. You can validate a representative route with a [free BladePipe Cloud trial](https://www.bladepipe.com/register/) or the [self-hosted Community Edition](https://www.bladepipe.com/docs/productOP/onPremise/installation/install_all_in_one_docker/).
 
 ## FAQ
 
