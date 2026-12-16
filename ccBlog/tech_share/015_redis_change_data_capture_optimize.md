@@ -24,7 +24,7 @@ slug: /data_insights/redis_change_data_capture_optimize
 ## 优化点
 ### 指令支持范围提升
 
-Redis 到 Redis 数据同步在原先支持 **Set、Hset、Del、Hdel、Expire** 五种指令的基础上，额外支持了 **Sadd、Zadd、LPushRename、Incr、Incrby、Hsetnx、Hmset、Lpush、Rpush、Lset、Zrem、Zremrangebyscore** 12 种命令。
+Redis 到 Redis 数据同步在原先支持 **Set、Hset、Del、Hdel、Expire** 五种指令的基础上，额外支持了 **Sadd、Zadd、Rename、Incr、Incrby、Hsetnx、Hmset、Lpush、Rpush、Lset、Zrem、Zremrangebyscore** 12 种命令。
 
 数据初始化（FULL SYNC）在原先支持 **String、Hash** 类型基础上，额外支持 **List、Set、ZSet** 三种类型。
 
@@ -62,15 +62,15 @@ Redis 到 Redis 数据同步在原先支持 **Set、Hset、Del、Hdel、Expire**
 
 ### 丰富指令集
 
-CloudCanal 目前支持 **17 种** Redis 常用指令，但仍然只是 Redis 指令集冰山一角，后续我们将支持更多 Redis 指令同步（单向 / 双向）。
+本次优化后支持的 Redis 指令增至 17 种。当前支持的指令见 [Redis 数据链路](https://www.clougence.com/cc-doc/dataMigrationAndSync/connection/redis2)。
 
 ### 数据校验和订正
 
-目前 Redis 到 Redis 链路 **暂未开通数据校验和订正功能**，对于数据迁移同步产品，事后补救和事前防范（同步逻辑的严谨性）同等重要，后续我们将补上这部分能力。
+从 4.7.1.0 起，Redis 到 Redis 支持[数据校验](https://www.clougence.com/cc-doc/dataMigrationAndSync/datasource_func/Redis/redis_check_simple)和订正。
 
 ### 单独全量功能
 
-目前 Redis 到 Redis 链路并没有开通单独的全量迁移能力，而是在增量任务中顺带完成全量迁移(FULL SYNC)，对于部分用户，需要针对该链路进行定时备份（周期性全量迁移），此功能是需要的。 
+从 6.6.0.0 起，Redis 全量迁移和增量同步可以分别创建任务。
 
 ## 总结
 

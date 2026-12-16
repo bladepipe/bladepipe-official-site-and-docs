@@ -24,7 +24,7 @@ export const Redis = {
         },
         {
             key: 'secondsToExpire',
-            desc: '通过 set 指令写入对端数据的 <b>过期时间</b>，-1 则不做限制'
+            desc: '通过 SET 写入的缓存过期时间，单位为秒。默认值为 -1，设为 0 或负数时不过期'
         }
     ],
     master_function: [

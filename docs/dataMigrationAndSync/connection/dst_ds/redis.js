@@ -24,7 +24,7 @@ export const Redis = {
         },
         {
             key: 'secondsToExpire',
-            desc: 'Use the set command to specify the <b>expiration time</b> of data written to the Target; -1 means no limit.'
+            desc: 'Expiration time in seconds for values written with SET. The default is -1. Zero or a negative value means no expiration.'
         }
     ],
     master_function: [

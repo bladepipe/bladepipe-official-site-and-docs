@@ -93,7 +93,7 @@ Follow the instructions in [Install Worker (Docker)](https://www.bladepipe.com/d
 
 ### What should I do after a Redis master/standby switchover?
 
-BladePipe writes data with JedisCluster, which automatically senses a master/standby switchover.
+For Redis Cluster, BladePipe uses JedisCluster to detect the new primary automatically.
 
 ### What should I do if the nodes in Redis are changed？
 

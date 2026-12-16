@@ -1,93 +1,83 @@
 ---
 id: redis_loop_data_sync
-description: BladePipe supports Redis sync in a bidirectional way using BladePipe, without getting data into a loop. 
+description: Configure two Redis DataJobs and verify that writes replicate in both directions without looping.
 title: Redis Two-Way Sync
 image: https://www.cloudcanalx.com/us/_nuxt/redis_Bidirectional.8c731420.png
 ---
 
 ## Overview
 
-This topic introduces how BladePipe does Redis bidirectional synchronization and anti-loop, and the features include:
+Create two incremental DataJobs between Redis instances A and B. The forward DataJob initializes an empty B from a snapshot of A. The reverse DataJob sends subsequent changes from B to A.
 
-- Redis single-node, primary-standby, and clusters are supported.
-- Supports anti-loop for data initialization.
-- Supports anti-loop command expire or never expire settings.
-
-## Highlights
-
-### Anti-loop Command
-
-BladePipe Redis bidirectional synchronization uses auxiliary command to determine the loop, when receiving normal command, calculate its hash code, build auxiliary command key, query whether auxiliary command exist, if it exists, it is a loop, filtering.
-
-BladePipe has optimized batch and multi-threading for auxiliary commands pair-to-end writing and source-side queries, effectively improving synchronization performance.
-
-Anti-loop compatibility data synchronization between Redis clusters, single nodes, and any combination of primary/standby nodes.
-
-### Multi Redis Nodes Subscription
-
-In order to simplify DataJob configuration, BladePipe adopts a single-task multi-Redis node subscription mode to achieve data migration and synchronization, which is more convenient and reliable.
+Enable loop prevention in both directions. The default mode, **TX_SIGN**, marks each replicated transaction so the other DataJob can skip it.
 
 ## Procedure
 
-### Step 1: Install BladePipe
-Download and install BladePipe. 
+### Step 1: Install a BladePipe Worker
+
+Follow [Install Worker (Docker)](https://www.bladepipe.com/docs/productOP/byoc/installation/install_worker_docker/).
 
 ### Step 2: Add DataSources
-:::info
-ApsaraDB for Redis is used in the following procedure.
-:::
 
-Log in to the [BladePipe Cloud](https://cloud.bladepipe.com). Click **DataSource** > **Add DataSource**, and add 2 Redis clusters.
-:::tip
-It is suggested to modify the description of the DataSource to prevent mistake the databases when you configure two-way DataJobs.
-:::
+In [BladePipe Cloud](https://cloud.bladepipe.com/), click **DataSource** > **Add DataSource**. Add both Redis instances and give them distinct descriptions.
+
+  ![redis_loop_ds](../../blog/assets/blog/data_insights/redis_bidirectional_sync_anti_loop/1.png)
 
 ### Step 3: Create Forward DataJob
-:::info
-In bidirectional synchronization, the forward task generally refers to the DataJob where the source database has data and the target database has no data, which involves the initialization of data at the target database.
-:::
-
 1. Click **DataJob** > **Create DataJob**.
-2. In the first page, select the source and target DataSources, and click **Next Step**.
-3. In the second page
-   1. Select **Incremental**, then check **Full Data** option.
-   2. Graying out starts automatically to set parameters after the DataJob is created.
-   3. Click **Next Step**.
-4. In the third page, click **Create DataJob**.
-5. Click **Details** > **Functions** > **Modify DataJob Params**.
-   1. Choose Source tab, set **deCycle** to true and set **deCycleEventExpireSec** to 1200 (sec,for expire anti-loop command).
-   2. Click **Save** and start the DataJob.
-6. Wait for the forward DataJob to initialize the data and synchronize normally.
-  
-:::tip
-It is not recommended to create a reverse DataJob immediately after the forward synchronization DataJob is created, which involves the problem that when the repl-backlog-size setting is insufficient, the reverse DataJob starts to force FULL SYNC, resulting in new data being overwritten by old data.
-:::
+2. Choose A as the source and an empty B as the target.
+3. In **Advanced**, set **The switch of de-cycle sync** to **Yes** and **Skip RDB Snapshot** to **No**. This initializes B from the snapshot of A.
+4. Click **Next**.
 
+  ![redis_loop_create_1](../../blog/assets/blog/data_insights/redis_bidirectional_sync_anti_loop/2.png)
+
+5. On the second page, select **Incremental**. Open **Advanced** and turn **Start Automatically** off. Click **Next**.
+
+  ![redis_loop_create_2](../../blog/assets/blog/data_insights/redis_bidirectional_sync_anti_loop/3.png)
+
+6. Complete the wizard, create the DataJob, and start it manually.
+7. Wait for the snapshot to finish and incremental sync to start before creating the reverse DataJob.
+
+  ![redis_loop_forward_job](../../blog/assets/blog/data_insights/redis_bidirectional_sync_anti_loop/4.png)
 
 ### Step 4: Create Reverse DataJob
 1. Click **DataJob** > **Create DataJob**.
-2. In the first page, select the source and target DataSources(**reverse selection of Forward DataJob**), and click **Next Step**.
-3. In the second page
-   1. Select **Incremental**, and DO NOT check **Full Data** option.
-   2. Graying out starts automatically to set parameters after the DataJob is created.
-   3. Click **Next Step**.
-4. In the third page, click **Create DataJob**.
-5. Click **Details** > **Functions** > **Modify DataJob Params**.
-   1. Choose Source tab, set **deCycle** to true and set **deCycleEventExpireSec** to 1200 (sec,for expire anti-loop command).
-   2. Click **Save** and start the DataJob.
-6. The DataJobs run normally.
+2. On the first page, swap the source and target from the forward DataJob.
+3. In **Advanced**, set both **The switch of de-cycle sync** and **Skip RDB Snapshot** to **Yes**.
+4. Click **Next**.
+
+  ![redis_loop_create_reverse_1](../../blog/assets/blog/data_insights/redis_bidirectional_sync_anti_loop/5.png)
+
+5. On the second page, select **Incremental**. Open **Advanced** and turn **Start Automatically** off. Click **Next**.
+
+  ![redis_loop_create_reverse_2](../../blog/assets/blog/data_insights/redis_bidirectional_sync_anti_loop/6.png)
+
+6. Complete the wizard, create the DataJob, and start it manually.
+7. Check that both DataJobs are running.
+
+  ![redis_loop_reverse_job](../../blog/assets/blog/data_insights/redis_bidirectional_sync_anti_loop/7.png)
 
 
 ### Step 5: Verify the Data
-- Make changes in the source database. There are changes in forward DataJob monitoring charts but reverse DataJob has no.
-- Make changes in the target database. There are changes in reverse DataJob monitoring charts but forward DataJob has no.
-- Wait for the both side anti-loop auxiliary commands to expire and check that the data is consistent.
 
-## Limits
+Write a test key on A and check its value on B. After a short pause, write a different key on B and check its value on A.
 
-- The FULL SYNC control is not accurate enough for primary/standby switch or too old position, and there is a problem that old data overwrites new data due to FULL SYNC.
-- Anti-loop command are currently limited: FULL DUMP, SET, HSET, DEL.
+- The forward DataJob shows a spike in target DML after the write on A.
 
-## Summary
+  ![redis_loop_forward_gen_data_src](../../blog/assets/blog/data_insights/redis_bidirectional_sync_anti_loop/8.png)
 
-This topic briefly introduces how to use BladePipe to build bidirectional synchronization of Redis to help users achieve remote multi-activity and disaster recovery goals.
+- Only the reverse DataJob shows a spike after the write on B.
+
+  ![redis_loop_reverse_gen_data_src](../../blog/assets/blog/data_insights/redis_bidirectional_sync_anti_loop/9.png)
+
+- In this example, **INFO keyspace** shows 521 keys in DB 0 on both instances. Matching counts alone do not verify the values.
+
+  ![redis_loop_src_final](../../blog/assets/blog/data_insights/redis_bidirectional_sync_anti_loop/10.png)
+
+  ![redis_loop_dst_final](../../blog/assets/blog/data_insights/redis_bidirectional_sync_anti_loop/11.png)
+
+## FAQ
+
+### Why skip the RDB snapshot for the reverse DataJob?
+
+Skipping the snapshot prevents older values from overwriting newer data on the target. If Redis cannot resume from the saved position, the DataJob logs a warning and continues from the new snapshot offset without replaying the intervening commands.
