@@ -41,7 +41,7 @@ You use databases constantly—when you check your bank balance, search for a pr
 
 ## What Is a Data Warehouse?
 
-A **data warehouse** is a centralized system designed specifically for [**analytics and reporting**](https://www.bladepipe.com/real-time-analytics/). Unlike a database (which handles daily transactions), a data warehouse collects and stores large volumes of historical data from multiple sources—such as operational databases, CRM platforms, and spreadsheets—for analysis. Think of it this way: a database is like a store's cash register recording each transaction, while a data warehouse is like the head office that gathers data from all registers to spot long-term sales trends.
+A [**data warehouse**](what_is_an_enterprise_data_warehouse.md) is a centralized system designed specifically for [**analytics and reporting**](https://www.bladepipe.com/real-time-analytics/). Unlike a database (which handles daily transactions), a data warehouse collects and stores large volumes of historical data from multiple sources—such as operational databases, CRM platforms, and spreadsheets—for analysis. Think of it this way: a database is like a store's cash register recording each transaction, while a data warehouse is like the head office that gathers data from all registers to spot long-term sales trends.
 
 Data is loaded via **[ETL](best_etl_tool_for_small_business.md) (Extract, Transform, Load)** : raw data is pulled from source systems, cleaned and standardized, then stored in a read‑only format optimized for complex queries.
 

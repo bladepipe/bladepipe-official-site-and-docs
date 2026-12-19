@@ -59,7 +59,7 @@ Document databases store data in semi-structured formats like JSON or BSON. Each
 This is the simplest form of NoSQL. Data is stored as a collection of key-value pairs. Because of their simplicity, they offer incredibly fast read/write speeds for specific lookups.
 
 - **Use Case:** Caching (Redis), session management for web applications, shopping carts.
-- **Example:** Redis, Amazon DynamoDB.
+- **Example:** Redis, [Amazon DynamoDB](dynamodb_vs_mongodb.md).
 
 ### 3. Wide-Column Stores
 

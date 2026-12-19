@@ -305,7 +305,7 @@ Validation does not need to be complicated, but it does need to exist. Even simp
 
 ### 3. Overcomplicating Too Early
 
-Many beginners assume a "real" ETL pipeline needs a complex orchestration layer, custom framework, or deeply nested transformations from day one.
+Many beginners assume a "real" [ETL pipeline](etl_pipeline_explained.md) needs a complex orchestration layer, custom framework, or deeply nested transformations from day one.
 
 In reality, a small and understandable pipeline is usually better than a sophisticated one nobody wants to maintain. Start with a clear flow, then add complexity only when scale, latency, or governance actually require it.
 

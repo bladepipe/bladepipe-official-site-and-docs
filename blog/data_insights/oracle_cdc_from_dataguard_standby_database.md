@@ -75,7 +75,7 @@ BladePipe has supported Oracle DataGuard standby replication in real production 
 
 ### How to Read Archived Logs Reliably?
 
-In a DataGuard setup, BladePipe reads incremental changes based on **archived logs** visible on the standby database.
+In a [DataGuard setup](../tech_share/oracle_dataguard_standby_tutorial.md), BladePipe reads incremental changes based on **archived logs** visible on the standby database.
 
 Compared with online redo logs, archived logs are already persisted to disk. Their SCN ranges are clear, which makes them more stable for CDC consumption.
 

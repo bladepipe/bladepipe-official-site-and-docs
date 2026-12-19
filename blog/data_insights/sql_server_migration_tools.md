@@ -123,7 +123,7 @@ SSMA converts supported schemas and objects, creates them in SQL Server or Azure
 
 ## 7. AWS Database Migration Service
 
-AWS Database Migration Service supports SQL Server full-load and ongoing replication tasks to targets such as Amazon RDS, Aurora, S3, Redshift, and supported database engines.
+AWS Database Migration Service supports SQL Server full-load and ongoing replication tasks to targets such as Amazon RDS, Aurora, S3, [Redshift](best_sql_server_to_redshift_migration_tools.md), and supported database engines.
 
 AWS DMS reads changes from SQL Server for CDC, but prerequisites and limitations vary between self-managed SQL Server, SQL Server on Amazon EC2, and Amazon RDS for SQL Server. AWS documents these differences in its [SQL Server source guide](https://docs.aws.amazon.com/dms/latest/userguide/CHAP_Source.SQLServer.html).
 

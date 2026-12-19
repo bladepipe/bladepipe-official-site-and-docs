@@ -1,7 +1,7 @@
 ---
 id: postgresql_change_data_capture
-description: Learn how PostgreSQL change data capture works, compare CDC methods, and see how tools like BladePipe helps build real-time PostgreSQL replication pipelines.
-title: A Practical Guide to PostgreSQL Change Data Capture (CDC) in 2026
+description: Learn how Postgres change data capture works with WAL and logical decoding. Follow a PostgreSQL CDC setup example, monitor replication slots, and compare methods and tools.
+title: "Postgres Change Data Capture (CDC): WAL, Setup, and Tools"
 date: 2026-07-02
 authors: mumu
 tags:
@@ -9,29 +9,89 @@ tags:
 image: /img/blog/data_insights/postgresql_change_data_capture.png
 ---
 
-PostgreSQL often stores critical business data, such as orders, payments, user profiles, and transactions. As teams grow, this data usually needs to move into warehouses, lakehouses, message queues, or analytical databases.
+Postgres change data capture (CDC) sends committed inserts, updates, and deletes from a PostgreSQL database to downstream systems. A typical log-based pipeline reads the write-ahead log (WAL) through logical decoding, so it does not need to scan entire tables for every update.
 
-PostgreSQL change data capture, or PostgreSQL CDC, captures inserts, updates, and deletes from Postgres and delivers them to downstream systems in near real time. Instead of waiting for hourly or daily batch jobs, CDC keeps data flowing continuously.
+For example, when an order changes from `pending` to `paid`, PostgreSQL CDC can deliver that change to another database, warehouse, or message queue without waiting for a nightly batch job.
 
-In this guide, we’ll explain what PostgreSQL CDC is, compare common CDC methods, cover key challenges, and show how tools like Debezium, AWS DMS, and BladePipe help build real-time PostgreSQL replication pipelines.
+Native logical replication works when both the source and target are PostgreSQL. Kafka, warehouses, and other destinations need a [CDC connector](./what_are_data_connectors.md) that consumes the change stream.
 
-## What Is PostgreSQL Change Data Capture（CDC）?
+## How PostgreSQL CDC Works
 
-PostgreSQL [change data capture](https://www.bladepipe.com/blog/data_insights/change_data_capture_cdc/) is the process of detecting row-level changes in a PostgreSQL database and sending those changes to another system. These changes usually include new rows, updated rows, and deleted rows.
+At a high level, [change data capture](./change_data_capture_cdc.md) has three stages:
 
-At a high level, a PostgreSQL CDC pipeline does three things:
+- Capture committed row changes from PostgreSQL.
+- Represent them as insert, update, and delete events.
+- Apply or publish those events to a downstream system.
 
-- Captures changes from the source PostgreSQL database
-- Converts those changes into a format the target system can understand
-- Delivers them continuously to a downstream database, warehouse, lakehouse, or queue
+PostgreSQL records changes in the WAL. Logical decoding turns relevant WAL records into a stream that a replication slot lets a consumer read from a tracked position. Native logical replication sends that stream to another PostgreSQL database; CDC connectors can deliver it to other targets. See the [PostgreSQL logical replication overview](https://www.postgresql.org/docs/current/logical-replication.html) for the native publish-and-subscribe model.
 
-This is different from traditional batch synchronization. A batch job usually runs at fixed intervals, such as every hour or every day. It scans the source database, extracts data, and writes it to the target. That approach can work for simple reporting, but it always creates delay.
+Unlike a scheduled batch job, a log-based CDC consumer can receive changes soon after they commit. Query-based and trigger-based approaches are also possible, but they have different source-load and delete-handling trade-offs.
 
-CDC reduces that delay. When a row changes in PostgreSQL, the change can be captured and delivered much sooner. For teams that depend on fresh data, this can make dashboards, alerts, search indexes, and analytical systems much more useful.
+## Set Up Postgres CDC with Native Logical Replication
 
-Of course, PostgreSQL CDC can be implemented in different ways. Before choosing a tool, it helps to understand the main CDC methods and their trade-offs.
+This example replicates one `orders` table between two separate PostgreSQL instances. It demonstrates the WAL-based capture path without requiring Kafka or a third-party tool. It does **not** configure a non-PostgreSQL target.
 
-## Common PostgreSQL CDC Methods
+### 1. Prepare the Publisher and Subscriber
+
+Use a source (publisher) and a separate target (subscriber) instance that can connect over the network. On the publisher, run `SHOW wal_level;`. If it is not `logical`, set `wal_level = logical` in PostgreSQL configuration or your managed service's parameter settings, then restart the instance. Check that `max_replication_slots` and `max_wal_senders` have capacity for another subscription. The publisher must allow the subscriber's connection in `pg_hba.conf` or its managed-service equivalent. These requirements follow PostgreSQL's [logical replication quick setup](https://www.postgresql.org/docs/current/logical-replication-quick-setup.html).
+
+Create the same table in the `appdb` database on **both** instances:
+
+```sql
+CREATE TABLE public.orders (
+  id bigint PRIMARY KEY,
+  status text NOT NULL
+);
+```
+
+The primary key identifies rows for replicated updates and deletes. PostgreSQL does not copy table definitions through logical replication, so the subscriber table must already exist. If a table has no suitable key, review [replica identity](https://www.postgresql.org/docs/current/logical-replication-publication.html#LOGICAL-REPLICATION-PUBLICATION-REPLICA-IDENTITY) before publishing updates or deletes; `REPLICA IDENTITY FULL` can add WAL and apply cost.
+
+### 2. Publish Changes on the Source
+
+Run this on the publisher as a user allowed to create roles and publications. Replace the sample password, and grant `SELECT` on the published table. A role with the `REPLICATION` attribute is highly privileged, so use a dedicated account:
+
+```sql
+CREATE ROLE cdc_reader WITH LOGIN REPLICATION PASSWORD 'REPLACE_WITH_SECRET';
+GRANT SELECT ON public.orders TO cdc_reader;
+CREATE PUBLICATION orders_pub FOR TABLE public.orders;
+```
+
+### 3. Subscribe from the Target
+
+Run this as a standalone statement on the subscriber with privileges to create subscriptions; it cannot run inside a transaction block when it creates the source slot. Replace `SOURCE_HOST` and the password with your source connection details:
+
+```sql
+CREATE SUBSCRIPTION orders_sub
+  CONNECTION 'host=SOURCE_HOST port=5432 dbname=appdb user=cdc_reader password=REPLACE_WITH_SECRET'
+  PUBLICATION orders_pub
+  WITH (copy_data = true);
+```
+
+The subscription creates a logical replication slot named `orders_sub` on the publisher, copies existing rows, and then applies later changes. It is a **PostgreSQL-to-PostgreSQL** workflow; a connector such as Debezium or BladePipe consumes changes for other target systems. See [CREATE SUBSCRIPTION](https://www.postgresql.org/docs/current/sql-createsubscription.html) for privileges and connection options.
+
+### 4. Verify Changes and Check the Slot
+
+On the publisher, test an insert, update, and delete:
+
+```sql
+INSERT INTO public.orders (id, status)
+VALUES (1001, 'pending'), (1002, 'cancelled');
+UPDATE public.orders SET status = 'paid' WHERE id = 1001;
+DELETE FROM public.orders WHERE id = 1002;
+```
+
+After the subscriber catches up, `SELECT id, status FROM public.orders ORDER BY id;` should return only `1001 | paid` on the target. On the publisher, check whether its logical slot is active and how far its oldest required WAL position is behind the current position:
+
+```sql
+SELECT slot_name, active,
+       pg_wal_lsn_diff(pg_current_wal_lsn(), restart_lsn) AS wal_distance_bytes
+FROM pg_replication_slots
+WHERE slot_name = 'orders_sub';
+```
+
+If `active` is false or the WAL distance keeps growing, inspect the subscriber connection and apply process before the source runs low on disk. The [replication slot view](https://www.postgresql.org/docs/current/view-pg-replication-slots.html) explains `active` and `restart_lsn`. For a temporary test, `DROP SUBSCRIPTION orders_sub;` on the subscriber normally removes its source slot; remove the publication separately when it is no longer needed.
+
+## Choose a CDC Method for PostgreSQL
 
 There are three common ways to implement PostgreSQL CDC: **query-based CDC**, **trigger-based CDC**, and **log-based CDC**.
 
@@ -108,7 +168,7 @@ PostgreSQL writes changes to the WAL before applying them to data files. With lo
 
 Log-based CDC is usually preferred for production use. It is less intrusive than triggers, more reliable than timestamp polling, and better suited for low-latency replication.
 
-[![bladepipe_cta](../assets/blog/data_insights/postgresql_change_data_capture/bladepipe_pg_cta.png)](https://www.bladepipe.com/)
+[![Try BladePipe for real-time PostgreSQL replication](../assets/blog/data_insights/postgresql_change_data_capture/bladepipe_pg_cta.png)](https://www.bladepipe.com/register/)
 
 ### PostgreSQL CDC Methods Compared
 
@@ -122,21 +182,21 @@ Log-based CDC is usually preferred for production use. It is less intrusive than
 | Schema change handling | Manual          | Trigger maintenance needed         | Tool-dependent          |
 | Best for               | Simple reporting or low-frequency sync | Audit logs or controlled workloads | Real-time production replication |
 
-## PostgreSQL CDC Challenges
+## Production Challenges
 
 PostgreSQL CDC sounds simple, but production pipelines need to handle several challenges.
 
 ### Replication Slot Lag and WAL Buildup
 
-Replication slots help PostgreSQL keep WAL changes until the CDC consumer reads them. But if the CDC job stops or falls behind, PostgreSQL may keep WAL files for too long. Over time, this can increase disk usage on the source database.
+Replication slots retain WAL needed by a consumer. If that consumer stops, `restart_lsn` can stay behind while WAL usage grows. Use the slot query in the setup example to check `active` and the WAL distance; alert on persistent growth rather than waiting for the source disk to fill. A limit such as `max_slot_wal_keep_size` bounds retention but can invalidate a lagging slot, requiring the consumer to resnapshot. See the [PostgreSQL replication settings](https://www.postgresql.org/docs/current/runtime-config-replication.html) for the trade-off.
 
-This is one of the most important things to monitor in PostgreSQL CDC. Teams should watch replication slot lag, WAL growth, CDC task status, and target write latency.
+Also monitor the target's apply process: a healthy source slot does not guarantee that target writes are keeping up.
 
 ### Schema Changes
 
-Source schemas change over time. Teams may add columns, change data types, or update table structures.
+Native PostgreSQL logical replication copies rows, **not DDL**. A new column or renamed table may require a matching subscriber schema change before replication can continue. Non-PostgreSQL CDC tools vary in how they propagate schema changes.
 
-A CDC pipeline needs to handle these changes correctly. Otherwise, schema changes can break downstream writes or cause data mismatches.
+Test schema changes against the target before applying them to a production source.
 
 ### Initial Load and Incremental Sync
 
@@ -158,9 +218,30 @@ CDC is only useful if the target data is trustworthy. If updates are applied inc
 
 This is why data validation and repair matter. Without them, teams may need to manually compare tables, reload data, or rebuild pipelines.
 
-## PostgreSQL CDC Tools
+## Tools for PostgreSQL CDC
 
 Different tools solve PostgreSQL CDC in different ways. Here are three common options.
+
+### BladePipe
+
+[BladePipe](https://www.bladepipe.com/) is a real-time data replication platform that supports PostgreSQL CDC as part of a complete workflow. It combines schema migration, full load, incremental CDC, monitoring, and data validation in one platform.
+
+This is useful for teams that want PostgreSQL CDC without building and maintaining a full Kafka-based stack. Instead of assembling multiple tools, teams can create and manage the pipeline in BladePipe.
+
+With BladePipe, [PostgreSQL](https://www.bladepipe.com/connector/postgresql/) changes can be replicated to different types of targets, including:
+
+- Data warehouses
+- Analytical databases
+- Message queues
+- Lakehouse systems
+- Other operational databases
+
+For step-by-step guidance to move data from PostgreSQL to a target system, read:
+
+- [PostgreSQL to Snowflake](https://www.bladepipe.com/blog/tech_share/sync_postgresql_to_snowflake/)
+- [PostgreSQL to StarRocks](https://www.bladepipe.com/blog/tech_share/sync_postgresql_to_starrocks/)
+- [PostgreSQL to OceanBase](../tech_share/sync_postgresql_to_oceanbase.md)
+- [PostgreSQL to PostgreSQL](https://www.bladepipe.com/blog/tech_share/pg_pg_sync/)
 
 ### Debezium
 
@@ -178,26 +259,7 @@ AWS Database Migration Service, or AWS DMS, is commonly used for database migrat
 
 However, for more complex real-time pipelines, teams may need more flexibility around schema evolution, transformation, target support, or multi-cloud deployment. AWS DMS is often a practical migration tool, but it may not cover every long-term CDC pipeline requirement.
 
-### BladePipe
-
-[BladePipe](https://www.bladepipe.com/) is a real-time data replication platform that supports PostgreSQL CDC as part of a complete workflow. It combines schema migration, full load, incremental CDC, monitoring, and data validation in one platform.
-
-This is useful for teams that want PostgreSQL CDC without building and maintaining a full Kafka-based stack. Instead of assembling multiple tools, teams can create and manage the pipeline in BladePipe.
-
-With BladePipe, [PostgreSQL](https://www.bladepipe.com/connector/postgresql/) changes can be replicated to different types of targets, including:
-
-- Data warehouses
-- Analytical databases
-- Message queues
-- Lakehouse systems
-- Other operational databases
-
-For step-by-step guidance to move data from PostgreSQL to a target system, read:
-- [PostgreSQL to Snowflake](https://www.bladepipe.com/blog/tech_share/sync_postgresql_to_snowflake/)
-- [PostgreSQL to StarRocks](https://www.bladepipe.com/blog/tech_share/sync_postgresql_to_starrocks/)
-- [PostgreSQL to PostgreSQL](https://www.bladepipe.com/blog/tech_share/pg_pg_sync/)
-
-## What to Look for in a PostgreSQL CDC Tool
+## How to Choose a CDC Tool
 
 Choosing a PostgreSQL CDC tool is not only about whether it can read changes from Postgres. In production, teams also need to consider how the whole pipeline is created, monitored, and maintained.
 
@@ -216,13 +278,13 @@ This is where BladePipe can be useful. Instead of treating PostgreSQL CDC as jus
 
 For teams that do not want to build and maintain a full Kafka Connect or Debezium stack, this can make PostgreSQL CDC easier to operate in real production environments.
 
-## Conclusion
+## Which Postgres CDC Approach Should You Use?
 
-PostgreSQL change data capture helps teams move from slow batch sync to real-time data replication. Query-based CDC is easy to start with, trigger-based CDC can capture more changes, and log-based CDC is usually the better choice for production pipelines.
+Use native logical replication when both ends are PostgreSQL and table-level replication fits. Use a log-based connector when you need Kafka, a warehouse, or another non-PostgreSQL target. Timestamp queries can serve small, low-frequency jobs; triggers may help when log access is unavailable but add work to source writes.
 
-The real challenge is not only capturing changes, but also handling WAL growth, replication slot lag, schema changes, initial load, monitoring, and data consistency. BladePipe provides a practical way to build PostgreSQL CDC pipelines with full load, incremental sync, schema handling, monitoring, and validation in one platform.
+For a managed workflow that combines initial load, ongoing CDC, schema handling, monitoring, and validation, BladePipe is one option alongside the other tools above. Whichever route you choose, test updates and deletes, the initial-copy handoff, slot recovery, and target consistency before relying on the pipeline in production.
 
-Ready to see PostgreSQL CDC in action? [Try BladePipe for free now](https://www.bladepipe.com/login/).
+Ready to see PostgreSQL CDC in action? [Try BladePipe for free now](https://www.bladepipe.com/register/).
 
 Read more:
 - [Oracle CDC](https://www.bladepipe.com/blog/data_insights/oracle_change_data_capture/)
@@ -231,17 +293,22 @@ Read more:
 
 ## FAQ
 
-**Q: What is Change Data Capture (CDC) and why use it with PostgreSQL?**    
+### What is PostgreSQL change data capture?
+
 Change Data Capture, or CDC, captures inserts, updates, and deletes from a database and sends them to downstream systems. With PostgreSQL, CDC is often used for real-time analytics, database migration, event-driven applications, and data warehouse or lakehouse replication.
 
-**Q: Does PostgreSQL CDC require Kafka?**    
+### Does PostgreSQL CDC require Kafka?
+
 No. Kafka is commonly used with tools like Debezium, but it is not required. Tools like BladePipe can replicate PostgreSQL changes to downstream systems without requiring teams to manage Kafka infrastructure.
 
-**Q: How do I set up real-time data replication using PostgreSQL change data capture?**     
-A typical setup includes preparing the PostgreSQL source, choosing a CDC tool, selecting a target system, running a full load, starting incremental CDC, and monitoring latency and data consistency. With BladePipe, these steps can be managed in one DataJob.
+### How do I set up real-time data replication from PostgreSQL?
 
-**Q: What are the best tools for PostgreSQL change data capture?**    
-Common options include Debezium, AWS DMS, and BladePipe. Debezium is flexible and open source, AWS DMS is useful for AWS-based migration, and BladePipe is a practical option for real-time PostgreSQL CDC with full load, incremental sync, schema handling, monitoring, and validation.
+A minimal PostgreSQL-to-PostgreSQL setup enables logical WAL, creates a publication on the source and a subscription on the target, then verifies an insert and update. For non-PostgreSQL targets, use a CDC connector that reads a logical replication slot.
 
-**Q: Which cloud services support PostgreSQL change data capture?**    
-AWS DMS supports PostgreSQL CDC, especially for AWS-based migration and replication. Managed PostgreSQL services such as Amazon RDS for PostgreSQL and Amazon Aurora PostgreSQL can also support CDC when the required replication settings and permissions are available. BladePipe supports PostgreSQL CDC across SaaS, BYOC, and private deployment options.
+### What if a published table has no primary key?
+
+Updates and deletes need a replica identity so the subscriber can find the affected row. A suitable unique index may work; `REPLICA IDENTITY FULL` is a fallback, but it can increase WAL volume and target apply cost.
+
+### How do I know whether Postgres CDC is falling behind?
+
+On the source, inspect `pg_replication_slots` for inactive slots and growing WAL distance from `restart_lsn`. Check the subscriber or connector's apply lag as well; a slot can be active while the target still falls behind.

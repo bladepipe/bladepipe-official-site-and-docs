@@ -367,7 +367,7 @@ For **larger** scale or **production-critical** pipelines, **consider Method 2**
 
 ## Method 2: Use an On-Premise Managed Oracle-to-Kafka CDC Pipeline (Easier Way)
 
-The second method is to use a **self-hosted CDC platform** that already supports Oracle as a source and Kafka as a target.
+Method 2 replaces the custom Oracle CDC-to-Kafka code with a managed platform that coordinates the snapshot handoff, CDC state, delivery, and monitoring.
 
 In this model, the platform handles the orchestration needed for:
 
@@ -531,6 +531,6 @@ Choose **Method 2** if:
 
 There is more than one way to stream data from Oracle to Kafka, but the right choice depends on how much complexity your team is willing to own.
 
-If your goal is to build a reliable **Oracle to Kafka real-time data pipeline** without stitching together multiple tools, BladePipe offers a more straightforward implementation path.
+If you need to stream Oracle data to Kafka reliably without stitching together multiple tools, BladePipe offers a more straightforward path for a real-time pipeline.
 
 *Have questions about Oracle-to-Kafka streaming? [Reach out to us](https://cal.com/bladepipe-xxypci/30min)—we’ve helped dozens of teams get this right.*

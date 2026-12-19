@@ -10,7 +10,7 @@ Version: 1.10.0
 
 ## Highlights
 
-* **SAP HANA** sources now support non-blocking handling of uncommitted transactions during table-level CDC. Changes are automatically replayed after the transaction is committed or rolled back. (New parameter: `uncommittedTxMode`)
+* **SAP HANA** sources now support [non-blocking handling of uncommitted transactions](/blog/data_insights/sap_hana_long_transaction/) during table-level CDC. Changes are automatically replayed after the transaction is committed or rolled back. (New parameter: `uncommittedTxMode`)
 * **PostgreSQL** 17+ sources now support failover-enabled replication slots, allowing CDC to continue after a primary/standby switchover without rebuilding the slot.
 * **Oracle** CDC adds a new `ADD_FILE_ARCHIVE_WINDOW` mode that dynamically includes additional archive logs around the current mining range to provide sufficient transaction context. Queries are also narrowed to the actual SCN range for better LogMiner performance.
 

@@ -531,6 +531,10 @@ For Oracle-heavy environments, Oracle GoldenGate is a common choice. For mixed d
 
 Start with source-target compatibility, downtime tolerance, validation requirements, rollback planning, and operational model. Enterprise teams should also evaluate governance, schema evolution, auditability, pricing predictability, and whether the tool is still manageable after the first migration project is complete.
 
+**How much does data migration cost?**
+
+The data migration main costs are usually engineering and testing time, plus migration-tool fees, compute and storage, and any data-transfer charges. For example, BladePipe Cloud charges **$0.01 per million full-load rows** and **$10 per million CDC rows**; its Community edition is free. See [BladePipe pricing](https://www.bladepipe.com/docs/price/product_price/) for plan details.
+
 **Do I need a data migration tool if I already use ETL?**
 
 Sometimes. ETL can work for batch movement and transformations, but production migrations often need schema conversion, full load plus CDC, source-target verification, rollback planning, and a controlled cutover. If the source keeps accepting writes during migration, an ETL-only workflow may not be enough.

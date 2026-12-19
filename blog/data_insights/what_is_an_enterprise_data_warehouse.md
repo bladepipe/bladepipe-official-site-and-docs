@@ -92,7 +92,7 @@ The rise of Big Data has introduced new concepts like data lakes and lakehouses.
 The EDW remains the champion for structured data and high-speed reporting. If your data fits neatly into rows and columns, the EDW is faster and more reliable. It is also better for standard reporting where the rules don't change often. Some scenarios include: 
 
 + enterprise BI platforms
-+ regulated financial reporting
++ [regulated financial reporting](payment_institution_data_sync.md)
 + high-performance SQL analytics
 + strict governance environments
 

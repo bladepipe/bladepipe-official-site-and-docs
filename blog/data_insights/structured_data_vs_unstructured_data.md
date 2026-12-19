@@ -147,7 +147,7 @@ Don't let your data stay siloed. Whether it's a neat SQL table or a mountain of 
 Ask yourself: "Can I put this into an Excel sheet without losing the meaning?" If yes, it's structured. If you have to attach a file (like an image or a PDF) to the sheet, that attachment is unstructured.
 
 **Q: Where are structured and unstructured data stored?**    
-Structured data lives in **relational databases** (MySQL, PostgreSQL) or **data warehouses** (Snowflake, BigQuery). Unstructured and semi-structured data usually live in **data lakes** (AWS S3, Azure Blob Storage).
+Structured data lives in **relational databases** (MySQL, PostgreSQL) or **data warehouses** (Snowflake, BigQuery). Unstructured and semi-structured data usually live in [**data lakes**](database_vs_data_warehouse_vs_data_lake.md) (AWS S3, Azure Blob Storage).
 
 **Q: Why is unstructured data important for AI and machine learning?**    
 Because it provides the rich, qualitative context that structured data lacks, allowing models to understand human emotions, intent, and visual nuances. It also powers [**RAG**](https://www.bladepipe.com/blog/ai/ragapi_ollama/), enabling AI to act as an expert by your PDFs, emails, and documentation in real-time.

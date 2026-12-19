@@ -9,7 +9,7 @@ tags:
 image: /img/blog/data_insights/cdc_vs_batch_processing.webp
 ---
 
-Batch processing collects data and moves it on a schedule. CDC captures inserts, updates, and deletes from a source system and sends them downstream as they occur.
+Batch processing collects data and moves it on a schedule. [CDC](change_data_capture_cdc.md) captures inserts, updates, and deletes from a source system and sends them downstream as they occur.
 
 For database synchronization, batch jobs are often simpler to schedule and rerun. CDC can keep a target fresher and avoid repeatedly scanning unchanged rows, but it requires a reliable change source and a recovery plan. A common design uses a full load to initialize the target, then CDC to keep it updated.
 
@@ -67,7 +67,7 @@ CDC pipelines save a position in a log or change stream. After an outage, the co
 
 Capturing row changes does not automatically synchronize table structures. If a source column is added or its type changes, the target schema and the CDC consumer may need a corresponding update.
 
-Both approaches also need a way to detect mismatches. Batch pipelines can compare completed loads or partitions. CDC pipelines can use periodic validation to catch missed changes, incorrect mappings, or target-side modifications. For migrations and long-running replication, it helps to plan schema handling and data verification alongside the data movement method.
+Both approaches also need a way to detect mismatches. Batch pipelines can compare completed loads or partitions. CDC pipelines can use periodic validation to catch missed changes, incorrect mappings, or target-side modifications. For migrations and long-running replication, it helps to plan schema handling and [data verification](data_verification.md) alongside the data movement method.
 
 ## Choosing Batch, CDC, or Both
 

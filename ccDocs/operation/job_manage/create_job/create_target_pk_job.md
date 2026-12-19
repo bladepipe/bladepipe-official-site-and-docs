@@ -1,6 +1,6 @@
 ---
 id: create_target_pk_job
-title: 任务设置目标主键
+title: 指定目标主键任务
 ---
 CloudCanal 支持在任务创建过程中为目标端的表指定主键，本文简要介绍如何在创建任务时设置目标主键。
 

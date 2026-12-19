@@ -155,7 +155,7 @@ Consider an e-commerce company:
 2. **Data Integration:** In Redshift, the data team runs a series of dbt models:
     - Cleans and parses the raw JSON data.
     - Unifies and links "user identifiers" from the three sources.
-    - Joins order, click, and ad data to create an aggregated wide table showing **"revenue conversion rate per marketing channel."**
+    - Joins order, click, and ad data to create an aggregated [wide table](visual_wide_table_build.md) showing **"revenue conversion rate per marketing channel."**
 3. **Business Value:** The marketing team can view this aggregated table in their Looker dashboard the next day and use it to optimize advertising budgets.
 
 **In summary,** within a modern ELT architecture, data ingestion and integration are no longer just sequential steps. They form a virtuous cycle: efficient and reliable ingestion fuels high-quality integration, while the requirements and feedback from integration continuously drive the extension and refinement of ingestion pipelines. Together, they transform raw data streams into business insights that drive decision-making.

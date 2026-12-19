@@ -13,7 +13,7 @@ We’re excited to announce a strategic partnership between BladePipe and AutoMQ
 Together, we’re offering a fully integrated solution that connects operational databases to real-time processing engines through a fully automated CDC platform and a cloud-native, Kafka-compatible message pipeline. The collaboration brings faster insights, lower costs, and a much smoother path to real-time analytics at scale.
 
 ## About BladePipe
-[**BladePipe**](https://www.bladepipe.com) is a **real-time end-to-end data integration tool**, offering **40+** out-of-the-box connectors for analytics or AI. Built based on **Change Data Capture (CDC)** technique, BladePipe brings **sub-second** latency and high reliability. Designed for teams of all sizes, it provides a **one-stop** data movement solution, including schema evolution, data migration and sync, verification and correction, monitoring and alerting. All is done automatically.
+[**BladePipe**](https://www.bladepipe.com) is a **real-time end-to-end data integration tool**, offering **40+** out-of-the-box connectors for analytics or AI. Built based on [**Change Data Capture (CDC)**](../data_insights/change_data_capture_cdc.md) technique, BladePipe brings **sub-second** latency and high reliability. Designed for teams of all sizes, it provides a **one-stop** data movement solution, including schema evolution, data migration and sync, verification and correction, monitoring and alerting. All is done automatically.
 
 ![](../assets/blog/announcement/bladepipe.png)
 
@@ -22,7 +22,7 @@ BladePipe offers unique features, including:
 + **Real-Time CDC**: BladePipe captures and delivers data changes to the target instantly, maintaining sub-second latency.
 + **End-to-End Pipeline**: Move data from the source directly to the target, shortening the pipeline and facilitating O&M. 
 + **Operational Stability**: Robust observability, alerting, fault recovery, and resumable pipelines ensure reliability.
-+ **Enhanced Data Consistency**: It supports data verification and correction, making it easy for users to check data accuracy and integrity.
++ **Enhanced Data Consistency**: It supports [data verification and correction](../data_insights/data_verification.md), making it easy for users to check data accuracy and integrity.
 
 Adopted across industries like finance, gaming, energy, and pharma, BladePipe simplifies the complexity and reduces the cost of building real-time infrastructure at scale.
 
@@ -45,7 +45,7 @@ AutoMQ is committed to building the next-generation real-time data infrastructur
 ## How BladePipe and AutoMQ Work Together
 Traditional Kafka + custom CDC setups are often expensive, brittle, and hard to scale. Kafka clusters tend to be resource-intensive and prone to backlogs, while CDC tools require ongoing development and maintenance.
 
-[**BladePipe**](https://www.bladepipe.com) and [**AutoMQ**](https://www.automq.com) address these challenges through a fully integrated real-time streaming architecture:
+[**BladePipe**](https://www.bladepipe.com) and [**AutoMQ**](https://www.automq.com) address these challenges through a fully integrated [real-time streaming architecture](../data_insights/data_integration_architecture.md):
 
 ![](../assets/blog/announcement/data_stream_solution.png)
 

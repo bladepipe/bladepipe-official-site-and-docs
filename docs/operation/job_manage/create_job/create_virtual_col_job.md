@@ -1,6 +1,6 @@
 ---
 id: create_virtual_col_job
-title: Add Virtual Columns
+title: Virtual Columns
 description: Learn how to add virtual columns during data synchronization to accomplish multi-source data aggregation and advanced ETL data integration. 
 ---
 

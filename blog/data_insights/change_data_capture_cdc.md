@@ -11,25 +11,44 @@ image: /img/blog/data_insights/change_data_capture_cdc.png
 
 **Change Data Capture (CDC)** is a database technique for capturing row-level changes such as inserts, updates, and deletes, then delivering those changes to downstream systems.
 
-Instead of copying full tables on a schedule, CDC moves only what changed. That makes it useful for real-time analytics, database replication, search indexing, cache synchronization, event-driven applications, and [low-downtime migrations](best_data_migration_tools.md).
+For example, when an order's status changes from `pending` to `paid`, CDC captures that update so a data warehouse or search index can reflect the new status.
 
-This article explains how CDC works, compares the main CDC methods, covers delivery guarantees, and links to deeper database-specific CDC guides.
+Instead of copying full tables on a schedule, CDC moves only what changed. That makes it useful for real-time analytics, database replication, search indexing, cache synchronization, event-driven applications, and [low-downtime migrations](best_data_migration_tools.md#best-data-migration-tools-for-low-downtime-cutovers).
 
 <!-- truncate -->
 
-## Change Data Capture in One Minute
+## How Change Data Capture Works?
 
-A CDC pipeline usually has five stages:
-
-1. A row changes in the source database.
-2. The change is captured from a transaction log, trigger table, timestamp column, or polling process.
-3. The raw change is converted into a structured event.
-4. The event is delivered to a target system or message stream.
-5. Downstream systems apply the insert, update, or delete.
+A CDC pipeline carries inserts, updates, and deletes from a source database to downstream systems:
 
 ![Change Data Capture workflow](../assets/blog/data_insights/change_data_capture_cdc/Change_Data_Capture_workflow.png)
 
-Example CDC event:
+### Step 1: A Database Change Happens
+
+An application writes to the database:
+
+```sql
+UPDATE orders SET status = 'paid' WHERE id = 1001;
+```
+
+The database records that change somewhere. In log-based CDC, it records the operation in a transaction log such as MySQL binlog, PostgreSQL WAL, SQL Server transaction log, or Oracle redo logs.
+
+### Step 2: A CDC Connector Reads the Change
+
+A CDC connector reads the change source:
+
+- Log-based CDC reads database transaction logs.
+- Trigger-based CDC reads change tables populated by triggers.
+- Query-based CDC scans timestamp or version columns.
+- Polling-based CDC compares table state on a schedule.
+
+Log-based CDC is the most common production approach because it avoids adding triggers or repeatedly scanning large source tables.
+
+### Step 3: The Change Becomes an Event
+
+The CDC connector parses raw changes and emits events with operation type, table name, key fields, before/after values, source offset, and timestamp metadata.
+
+For example, this event records an update to an order:
 
 ```json
 {
@@ -50,33 +69,6 @@ Example CDC event:
 ```
 
 The event tells consumers what changed, where it changed, and the row state before and after the update.
-
-## How Change Data Capture Works
-
-### Step 1: A Database Change Happens
-
-An application writes to the database:
-
-```sql
-UPDATE orders SET status = 'cancelled' WHERE id = 123;
-```
-
-The database records that change somewhere. In log-based CDC, it records the operation in a transaction log such as MySQL binlog, PostgreSQL WAL, SQL Server transaction log, or Oracle redo logs.
-
-### Step 2: A CDC Connector Reads the Change
-
-A CDC connector reads the change source:
-
-- Log-based CDC reads database transaction logs.
-- Trigger-based CDC reads change tables populated by triggers.
-- Query-based CDC scans timestamp or version columns.
-- Polling-based CDC compares table state on a schedule.
-
-Log-based CDC is the most common production approach because it avoids adding triggers or repeatedly scanning large source tables.
-
-### Step 3: The Change Becomes an Event
-
-The CDC connector parses raw changes and emits events with operation type, table name, key fields, before/after values, source offset, and timestamp metadata.
 
 These events can go directly to a target database or data warehouse, or they can flow through a message system such as Kafka.
 
@@ -185,7 +177,7 @@ Polling-based CDC periodically scans or compares tables to detect changes. It is
 
 ## CDC vs Batch ETL
 
-CDC and batch ETL solve different problems.
+CDC and batch [ETL](./etl_steps_explained.md) solve different problems.
 
 | Area | CDC | Batch ETL |
 | :--- | :--- | :--- |
@@ -195,7 +187,7 @@ CDC and batch ETL solve different problems.
 | Source impact | Lower with log-based CDC | Can be high for full scans |
 | Best for | Replication, migration, operational analytics | Periodic transformations and reporting |
 
-CDC is usually better when freshness, deletes, updates, or low-downtime migration matter. Batch ETL can still be better for scheduled transformations inside a warehouse. For more context, see [ETL vs ELT](./etl_vs_elt.md) and [Data Ingestion vs Data Integration](./data_ingestion_vs_data_integration.md).
+CDC is usually better when freshness, deletes, updates, or low-downtime migration matter. Batch ETL can still be better for scheduled transformations inside a warehouse. For a closer comparison, see [CDC vs Batch Processing](https://www.bladepipe.com/blog/data_insights/cdc_vs_batch_processing/).
 
 ## Delivery Guarantees and Consistency
 

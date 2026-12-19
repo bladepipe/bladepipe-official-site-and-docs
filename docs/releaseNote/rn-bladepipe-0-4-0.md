@@ -9,7 +9,7 @@ Release Date: March 14, 2025
 Version: 0.4.0
 
 ## New Connections
-- Support **TDengine - MySQL** schema migration, full data migration, incremental data sync, data verification and correction.
+- Support **[TDengine - MySQL](/blog/tech_share/tdengine_mysql_sync/)** schema migration, full data migration, incremental data sync, data verification and correction.
 - Support **MySQL - GreptimeDB** schema migration, full data migration, incremental data sync, data verification and correction.
 - Support **TiDB - Greenplum** schema migration, full data migration, incremental data sync, data verification and correction, and DDL sync (add/drop/modify columns/empty table)
 - Support **TiDB - PostgreSQL** schema migration, full data migration, incremental data sync, data verification and correction, and DDL sync (add/drop/modify columns/empty table)

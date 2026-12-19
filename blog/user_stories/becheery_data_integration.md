@@ -17,7 +17,7 @@ Founded in 2003, Be & Cheery is one of China’s largest snack brands, offering 
 In 2020, **PepsiCo** acquired Be & Cheery for US$705 million. The acquisition strengthened Be & Cheery’s capabilities in supply chain, product development, and global operations. With PepsiCo’s support and international expertise, Be & Cheery has expanded its reach and elevated its position beyond the domestic market, opening the door for future global growth.
 
 
-As the business expanded, the volume of data generated across sourcing, supply chain operations, and omnichannel sales grew rapidly. Data became essential to daily operations, yet increasingly difficult to manage. To support this data-driven growth, Be & Cheery partnered with **BladePipe** to build a unified, stable, and real-time data-integration platform. The goal was straightforward: deliver consistent, trusted data to every team without increasing operational burden.
+As the business expanded, the volume of data generated across sourcing, supply chain operations, and omnichannel sales grew rapidly. Data became essential to daily operations, yet increasingly difficult to manage. To support this data-driven growth, Be & Cheery partnered with **BladePipe** to build a unified, stable, and real-time [data-integration platform](../data_insights/data_integration_tools.md). The goal was straightforward: deliver consistent, trusted data to every team without increasing operational burden.
 
 ## Rapid Growth Created Data Complexity
 Be & Cheery operates a complex value chain: raw material sourcing, manufacturing, warehousing, logistics, online and offline retail. Each step generates data, and each system, such as ERP, WMS, OMS and CRM, comes with its own schema and refresh cycle.
@@ -61,17 +61,17 @@ As a one-stop data-integration platform, BladePipe enabled Be & Cheery to build 
 
 ### Secure and Controlled Data Transfer
 BladePipe uses a minimal end-to-end path. Data flows directly from source to target, eliminating intermediate services that can introduce risk.
-Private deployment keeps all data inside Be & Cheery’s infrastructure, supporting strict internal compliance.
+[Private deployment](../data_insights/on_premise_data_integration_tools.md) keeps all data inside Be & Cheery’s infrastructure, supporting strict internal compliance.
 
 ![](../assets/blog/user_stories/becheery_data_integration/5.png)
 
 ### Second-Level Real-Time Sync
-By reading binlogs, BladePipe provides second-level latency for incremental updates. Teams across supply chain, operations, and retail can now monitor core metrics, such as orders, stock levels and fulfillment trends, in near real time.
+By [reading binlogs](../data_insights/mysql_cdc.md), BladePipe provides second-level latency for incremental updates. Teams across supply chain, operations, and retail can now monitor core metrics, such as orders, stock levels and fulfillment trends, in near real time.
 
 ![](../assets/blog/user_stories/becheery_data_integration/6.png)
 
 ### Built-in Data Verification
-BladePipe offers data verification function, which compares source and target data, flags inconsistencies, and supports secondary verification. This ensures that downstream reports, especially financial and operational metrics, remain accurate and trustworthy.
+BladePipe offers [data verification](../data_insights/data_verification.md) function, which compares source and target data, flags inconsistencies, and supports secondary verification. This ensures that downstream reports, especially financial and operational metrics, remain accurate and trustworthy.
 
 ![](../assets/blog/user_stories/becheery_data_integration/7.png)
 

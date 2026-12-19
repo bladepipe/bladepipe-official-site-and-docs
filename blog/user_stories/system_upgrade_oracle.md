@@ -40,14 +40,14 @@ To replace the system in a smooth way while maintaining the HR service, real-tim
 
 This process contained the following pain points:
 - Maintain the stability of several data pipelines. 
-- Ensure the data accuracy when replicating data between heterogeneous data sources.
+- Ensure the data accuracy when [replicating data between heterogeneous data sources](../data_insights/heterogeneous_database_migration.md).
 - Minimize the latency. Control the latency to be within seconds.
 
 
 ## Why BladePipe?
 The HR service company selected BladePipe after comparing several data movement tools. The key factors that drove the company to choose BladePipe include:
 - The intuitive interface makes data pipeline configuration easier than ever before. No code is needed in the configuration process.
-- The schema migration, full data migration and incremental data sync can be done automatically. 
+- The schema migration, [full data migration](../data_insights/best_data_migration_tools.md) and [incremental data sync](../data_insights/change_data_capture_cdc.md) can be done automatically.
 - Continuous monitoring and automated alert notification significantly lower the O&M cost and pressure.
 - It has strong capabilities of data movement between heterogeneous data sources. The embedded data pruning, mapping and filtering functionalities help developers to work more efficiently.
 - Support for custom code, allowing great flexibility for personalization.

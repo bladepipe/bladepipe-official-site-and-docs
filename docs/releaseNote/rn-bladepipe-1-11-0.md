@@ -12,7 +12,7 @@ Version: 1.11.0
 
 * **TDSQL PostgreSQL > Oracle / TDSQL PostgreSQL**: Full migration, incremental sync, data verification, data correction, and schema migration.
 * **SQL Server / Oracle > TDSQL PostgreSQL**: Full migration, incremental sync, data verification, data correction, and schema migration.
-* **MongoDB - MongoDB**: Two-way sync.
+* **[MongoDB - MongoDB](/blog/tech_share/mongodb_two_way_sync/)**: Two-way sync.
 
 ## New Features
 
@@ -34,7 +34,7 @@ Version: 1.11.0
 ## Improvements
 
 * Improved Oracle source LogMiner reads when source lag is high. BladePipe now adjusts the number of logs registered for each redo thread. (Parameter: `oraLogminerV2Enable`)
-* Improved sync of Oracle source `BLOB` and `CLOB` values during transaction rollback, savepoint rollback, and long transactions. (Parameters: `oraLogminerV2Enable`, `oraLmLobEnable`)
+* Improved sync of Oracle source `BLOB` and `CLOB` values during transaction rollback, savepoint rollback, and [long transactions](/blog/data_insights/oracle_cdc_long_transaction_consistency/). (Parameters: `oraLogminerV2Enable`, `oraLmLobEnable`)
 * Oracle source jobs now show a chart of LogMiner mining time to help track query performance.
 * Oracle target schema migration now creates a `UNIQUE INDEX` for a primary key to ensure uniqueness.
 * Improved filtering of Online DDL temporary tables on MySQL incremental sources. This prevents jobs with expression-based subscriptions from syncing DML from temporary tables by mistake.

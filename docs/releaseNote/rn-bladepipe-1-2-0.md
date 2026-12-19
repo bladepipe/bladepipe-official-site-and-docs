@@ -11,7 +11,7 @@ Version: 1.2.0
 - Newly support KingbaseES V8/V9 as source.
 
 ## New Connections
-- **KingbaseES V8/V9 > MySQL / StarRocks / Doris / SelectDB**: full data migration, incremental data sync, data verification, data correction, schema migration, and DDL sync (add column / drop column / modify / rename / truncate).
+- **KingbaseES V8/V9 > MySQL / [StarRocks](/blog/tech_share/kingbasees_to_starrocks_cdc_guide/) / Doris / SelectDB**: full data migration, incremental data sync, data verification, data correction, schema migration, and DDL sync (add column / drop column / modify / rename / truncate).
 - **KingbaseES V8/V9 > ClickHouse**: full data migration, incremental data sync, data verification, schema migration, and DDL sync (add column / drop column / modify / rename / truncate).
 - **OceanBase for MySQL > Oracle**: full data migration, incremental data sync, data verification, data correction, schema migration, and DDL sync (add column / drop column / modify / rename / truncate).
 - **Doris / SelectDB > Doris / SelectDB**: full data migration, data verification, data correction, and schema migration.

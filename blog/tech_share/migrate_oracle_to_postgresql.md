@@ -8,22 +8,23 @@ tags:
   - tutorials
 image: /img/blog/tutorials/migrate_oracle_to_postgresql.png 
 ---
-If you're running [Oracle](/connector/oracle/) in production, you've probably felt the pain. The licensing bills keep climbing. Your infrastructure is tied to one vendor. And every time you want to try something new, there's another Oracle-specific constraint standing in your way.
 
-[PostgreSQL](/connector/postgresql/) offers a way out. It's open-source, and runs beautifully on every major cloud platform. More and more engineering teams are making the switch.
+If you run [Oracle](/connector/oracle/) in production, rising license costs, vendor lock-in, and Oracle-specific features can make changes costly and limit your options.
 
-If you are still comparing target platforms, see this overview of [Oracle database alternatives](../data_insights/oracle_database_alternatives.md) before committing to PostgreSQL.
+[PostgreSQL](/connector/postgresql/) is an open-source alternative available on major cloud platforms. Many teams consider it when planning an Oracle migration.
 
-This guide walks you through everything you need to know to migrate from Oracle to PostgreSQL confidently. We'll cover the key differences between the two databases, the two main migration approaches, and a step-by-step guide for each.
+Still deciding where to move? Compare [Oracle database alternatives](../data_insights/oracle_database_alternatives.md) before choosing a target.
+
+For teams planning to **migrate from Oracle to PostgreSQL**, this guide covers the key differences between the databases and walks you through two common migration approaches step by step.
 
 ## Oracle vs. PostgreSQL: Key Differences to Know First
 Understanding the structural differences between Oracle and PostgreSQL is the first step in a smooth migration. A lot of migrations run into trouble not because of bad planning, but because teams underestimate how different they actually are under the hood. Here's the differences that matte most.
 
 ### Architecture
-Oracle uses a multitenant model built around a container database (CDB) that hosts one or more pluggable databases (PDBs). PostgreSQL uses a simpler schema-based model. This means you'll likely need to rethink how your databases and schemas are structured before you migrate.
+**Oracle** uses a multitenant model built around a container database (CDB) that hosts one or more pluggable databases (PDBs). **PostgreSQL** uses a simpler schema-based model. This means you'll likely need to rethink how your databases and schemas are structured before you migrate.
 
 ### SQL dialect
-Oracle has its own SQL extensions that PostgreSQL simply doesn't support. These are scattered throughout application code and stored procedures, and they'll break silently if you don't catch them. Here are the most common ones:
+**Oracle** has its own SQL extensions that **PostgreSQL** simply doesn't support. These are scattered throughout application code and stored procedures, and they'll break silently if you don't catch them. Here are the most common ones:
 
 | Oracle | PostgreSQL equivalent |
 | --- | --- |
@@ -87,7 +88,7 @@ The right method really comes down to three factors: the size of your database, 
 For most production migrations, automation is the safer bet. The manual approach works well for smaller, lower-stakes projects, but it doesn't scale, and it leaves a lot of room for human error on larger databases.
 
 ## Migration Checklist
-Rushing into a migration without proper preparation is the number one reason projects go sideways. Before you start either method, work through this checklist.
+An Oracle to PostgreSQL migration is more predictable with solid preparation. Before you start either method, work through this checklist.
 
 **Audit what you're migrating:**
 
@@ -220,7 +221,7 @@ psql -h your_pg_host -U your_pg_user -d your_database -f ./output/data.sql
 Add indexes and foreign key constraints after the data is loaded. This is much faster than having them active during import.
 
 ## Ready to Start Your Migration?
-Migrating from Oracle to PostgreSQL is a strategic move that pays off in the long run. While the architectural differences require a solid plan, the tools available today make the transition smoother than ever.
+Migrating from Oracle to PostgreSQL is a strategic move that pays off in the long run. While architectural differences require a solid plan, the tools available today make the transition smoother than ever.
 
 Whether you choose the precision of **BladePipe CDC** for zero-downtime or the granular control of a **ora2pg-based migration**, the key is to start small, test thoroughly, and move with confidence. 
 
@@ -235,4 +236,4 @@ Large objects can slow down migration significantly. It is often best to move th
 
 **Q: Can I run both databases at the same time?**
 
-Yes, and it's actually recommended for production migrations. Running Oracle and PostgreSQL in parallel gives you time to validate data, test your application, and catch issues before fully cutting over. With BladePipe's CDC feature, both databases stay in sync in real time during this window. With ora2pg, you'd need to re-export and reload any tables that changed during migration, so the parallel window is shorter and requires more careful coordination.
+**Yes, and it's actually recommended for production Oracle to PostgreSQL migrations.** Running Oracle and PostgreSQL in parallel gives you time to validate data, test your application, and catch issues before fully cutting over. With BladePipe's CDC feature, both databases stay in sync in real time during this window. With ora2pg, you'd need to re-export and reload any tables that changed during migration, so the parallel window is shorter and requires more careful coordination.

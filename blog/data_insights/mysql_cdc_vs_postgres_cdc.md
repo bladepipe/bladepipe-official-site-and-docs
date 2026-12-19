@@ -76,7 +76,7 @@ Every change in Postgres is first written to the [**WAL**](https://www.postgresq
 + **Publications:** A grouping of one or more tables whose changes you want to track.
 + **Output Plugins:** Plugins (like `pgoutput`standard in Postgres 10+) that decodes the raw WAL bytes into a readable format for the CDC consumer.
 
-Unlike MySQL, where the binlog is relatively flat, Postgres requires you to explicitly create a **slot** and a **publication**. This provides finer control (table-based change tracking), but it introduces the risk of "WAL bloat" where unconsumed slots can cause WAL growth.
+Unlike MySQL's binlog-based capture, the [native Postgres CDC setup](./postgresql_change_data_capture.md) uses a publication to choose tables and a replication slot to retain WAL until the subscriber reads it. A native subscription can create the slot automatically. If the consumer stalls, that slot can retain WAL and increase disk usage.
 
 ### Logical Replication vs Physical Replication
 To understand PostgreSQL CDC, it's important to distinguish between the two ways Postgres moves data. While they both read from the **WAL**, their goals are entirely different.

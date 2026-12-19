@@ -11,9 +11,9 @@ image: /img/blog/data_insights/redis_big_key_opt.png
 
 In enterprise-grade data replication workflows, Redis is widely adopted thanks to its blazing speed and flexible data structures. But as data grows, so do the keys in Redis—literally. Over time, it’s common to see Redis keys ballooning with hundreds of thousands of elements in structures like Lists, Sets, or Hashes.
 
-These “big keys” are usually one of the roots of poor performance in a full data migration or sync, slowing down processes or even bringing them to a crashing halt.
+These “big keys” are usually one of the roots of poor performance in a [full data migration or sync](../tech_share/redis_redis_sync.md), slowing down processes or even bringing them to a crashing halt.
 
-That’s why [BladePipe](https://www.bladepipe.com), a professional data replication platform, recently rolled out a fresh round of enhancements to its Redis support. This includes expanded command coverage, data verification feature, and more importantly, **major improvements for big key sync**.
+That’s why [BladePipe](https://www.bladepipe.com), a professional data replication platform, recently rolled out a fresh round of enhancements to its Redis support. This includes expanded command coverage, [data verification feature](data_verification.md), and more importantly, **major improvements for big key sync**.
 
 Let’s dig into how these improvements work and how they keep Redis migrations smooth and reliable.
 

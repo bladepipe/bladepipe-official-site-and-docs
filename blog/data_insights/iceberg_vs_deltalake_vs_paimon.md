@@ -176,7 +176,7 @@ In short, the core differences among the three formats lie in their **metadata o
 
 + **Apache Iceberg** is ideal for **batch-heavy**, **multi-engine analytics**.
 + **Delta Lake** excels in **Spark-based pipelines** with auditable logs.
-+ **Apache Paimon** dominates in **real-time CDC** and **streaming** use cases.
++ [**Apache Paimon**](paimon_selectdb_lakehouse.md) dominates in **real-time CDC** and **streaming** use cases.
 
 ## Building a Real-Time Data Lake
 So how do you bring your database changes into a modern data lake in real time?
