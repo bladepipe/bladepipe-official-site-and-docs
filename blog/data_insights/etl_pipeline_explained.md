@@ -60,7 +60,7 @@ Let's look at three common scenarios where ETL pipelines show up.
 
 ### Database to Data Warehouse
 
-This is the most common use case. You move transactional data from MySQL, PostgreSQL, or Oracle into an analytical warehouse like Snowflake, BigQuery, or [Redshift](https://www.bladepipe.com/connector/redshift/). The goal is to make that data available for reporting and BI tools.
+This is the most common use case. You move [transactional data from MySQL](../tech_share/mysql_to_redshift.md), PostgreSQL, or Oracle into an analytical warehouse like Snowflake, BigQuery, or [Redshift](https://www.bladepipe.com/connector/redshift/). The goal is to make that data available for reporting and BI tools.
 
 The tricky part is keeping up with changes. Full table scans don't scale once your data gets large. Tracking only new and updated records requires careful incremental logic, and that logic easily breaks whenever someone changes the source schema.
 

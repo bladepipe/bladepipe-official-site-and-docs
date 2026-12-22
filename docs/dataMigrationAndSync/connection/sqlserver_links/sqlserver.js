@@ -21,6 +21,10 @@ const SQLServer = {
             desc: 'Add, delete, or modify the subscribed tables with support for historical data migration. For more information, see [Modify Subscription](../../../operation/job_manage/job_op/edit_job).'
         },
         {
+            key: 'Reset Position',
+            desc: 'With static CDC, you can [adjust the starting position for each table](/docs/dataMigrationAndSync/datasource_func/SqlServer/update_multi_pos/).'
+        },
+        {
             key: 'Table Name Mapping',
             desc: 'Support the mapping rules, namely, <b>keeping the name the same as that in Source</b>, <b>converting the text to lowercase</b>, <b>converting the text to uppercase</b>, <b>truncating the name by "_digit" suffix</b>.'
         },

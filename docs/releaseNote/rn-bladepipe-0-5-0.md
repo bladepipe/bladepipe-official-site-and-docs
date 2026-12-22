@@ -51,7 +51,7 @@ Version: 0.5.0
 - The offsets of a source Alibaba Cloud RocketMQ instance can be reset by timestamp.
 - Optimize SQL Server metadata acquisition, showing the acquisition speed.
 - Support multiple TiSession requests for a TiDB source to address DataJob Region processing bottleneck (parameter: maxPoolSize).
-- Optimize large key sync in full data migration from Redis (new parameters: listValueShardSize, hashValueShardSize, setValueShardSize, zsetValueShardSize).
+- Optimize [large key sync in full data migration from Redis](/blog/data_insights/redis_big_key_opt/) (new parameters: listValueShardSize, hashValueShardSize, setValueShardSize, zsetValueShardSize).
 - Improve Redis offset, add count auxiliary indicators, and multiple offsets for dbIndex.
 - Allow to manually create date type format when there's no format of data writing to ElasticSearch.
 - Improve time zone conversion in data sync and time zone data verification and correction for a target ElasticSearch instance.

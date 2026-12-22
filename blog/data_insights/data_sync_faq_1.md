@@ -22,7 +22,7 @@ This page answers the four questions we hear most often:
 
 ## How should I choose between official and third-party tools?
 
-Mature database vendors typically provide their own tools for data migration or cold/hot backup, like Oracle GoldenGate or MySQL's built-in dump utilities.
+Mature database vendors typically provide their own tools for [data migration](best_data_migration_tools.md) or cold/hot backup, like Oracle GoldenGate or MySQL's built-in dump utilities.
 
 **Official tools** often deliver:
 - The best possible performance for the migration and sync of that database.
@@ -41,7 +41,7 @@ But they also tend to:
 
 In short:
 - If it’s homogeneous migration or backup, **use the official tool**.
-- If it’s heterogeneous sync or anything custom, **go third-party tool**.
+- If it’s [heterogeneous sync](heterogeneous_database_migration.md) or anything custom, **go third-party tool**.
 
 ## Can my project rely on “real-time” sync latency?
 
@@ -108,7 +108,7 @@ For data loss issues, they are typically resulted from:
 - **Excessive latency** not handled in time, causing source-side logs to be purged before sync.
 
 How to fight back:
-- **Parallelism strategy mismatch** often occurs due to cascading updates or reuse of primary key. You may need to fall back to table-level sync granularity and verify and correct data to ensure data consistency.
+- **Parallelism strategy mismatch** often occurs due to cascading updates or reuse of primary key. You may need to fall back to table-level sync granularity and [verify and correct data](data_verification.md) to ensure data consistency.
 - **Target-side writes** should be prevented via access control and database usage standardization.
 - **Excessive latency** must be caught via robust alerting. Also, extend log retention (ideally 24+ hours) on the source database.
 

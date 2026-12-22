@@ -9,7 +9,7 @@ Version: 1.9.0
 
 ## Highlights
 + Support staging-table merge writes to **Oracle** targets during incremental synchronization, **significantly improving target-side write performance**. New parameters: `useStagingMerge` and `stagingSchema`.
-+ Support staging-table merge writes to **OceanBase for Oracle** targets during full migration and incremental synchronization, **significantly improving target-side write performance**. New parameters: `useStagingMerge` and `stagingSchema`.
++ Support [staging-table merge writes to **OceanBase for Oracle** targets](/blog/data_insights/oceanbase_oracle_staging_merge_performance/) during full migration and incremental synchronization, **significantly improving target-side write performance**. New parameters: `useStagingMerge` and `stagingSchema`.
 
 ## New Pipelines
 + **PostgreSQL -> Oracle**: schema migration, full migration, incremental synchronization, data verification, data correction, and DDL synchronization (`ADD COLUMN`, `DROP COLUMN`, `MODIFY`, `RENAME`, and `TRUNCATE`).

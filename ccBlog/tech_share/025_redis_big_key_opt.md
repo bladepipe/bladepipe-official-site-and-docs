@@ -18,7 +18,7 @@ slug: /data_insights/redis_big_key_opt
 在高并发、高实时性的业务系统中，Redis 某个 Key 的元素可能高达数十万甚至上百万。一旦执行全量数据同步，容易带来如下问题：
 
 - **内存占用剧增（OOM）**：一次性加载整个大 Key 会使任务程序的内存瞬时暴涨，严重时可能引发 OOM。
-- **协议限制超限**：Redis 协议对单条命令的参数数量和请求体大小有上限（如 RESP 协议中为 512MB），超出即报错。
+- **协议限制超限**：Redis 协议对单条命令的参数数量和请求体大小有上限，超出即报错。
 - **对端写入失败**：Redis 目标节点在处理过大命令时，可能因资源不足而拒绝执行，导致同步中断。
 
 
@@ -30,14 +30,15 @@ slug: /data_insights/redis_big_key_opt
 ### 大 Key 分片同步
 CloudCanal 对 Redis 源端链路的核心优化是将大 Key 拆分成多个“小片段”，分片写入目标 Redis。每个片段包含的元素数量可以通过参数灵活控制：
 
-- 参数名：`parseFullEventBatchSize`
+- 增量任务读取 RDB 快照时，将 **enableFullBatch** 设为 **true** 可开启分批解析。
+- 参数名：**parseFullEventBatchSize**
 - 默认值：1024
 - 类型支持：List、Set、ZSet、Hash
 
-例如，一个包含 50 万元素的 Set，可以被拆成约 490 个片段，每次发送一个 SADD 命令携带 1024 个元素。
+例如，一个包含 50 万元素的 Set，可以被拆成约 490 个片段，每个 SADD 命令最多携带 1024 个元素。
 
 ### 分片同步流程
-1. **分片计算**：CloudCanal 首先统计大 Key 中的元素总数，并根据设定的参数 `parseFullEventBatchSize` 将其切分成多个片段。
+1. **分片计算**：CloudCanal 首先统计大 Key 中的元素总数，并根据设定的参数 **parseFullEventBatchSize** 将其切分成多个片段。
 2. **片段构造与发送**：每个片段被构造成符合 Redis 协议限制的命令，多次发送，最终重建完整 Key 内容。
 3. **顺序与原子性保证**：每个片段按顺序写入，确保目标端数据一致性。
 

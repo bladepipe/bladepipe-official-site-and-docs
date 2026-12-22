@@ -2,11 +2,21 @@ const SQLServer = {
     prepare: [
         {
             key: '账号权限',
-            desc: '文档：[SQL Server 需要的权限](../../datasource_func/SqlServer/privs_for_sqlserver)'
+            desc: '文档：[SQL Server 需要的权限](/docs/dataMigrationAndSync/datasource_func/SqlServer/privs_for_sqlserver)'
         },
         {
             key: '开启 SQL Server CDC',
-            desc: 'exec [你的数据库].sys.sp_cdc_enable_db'
+            desc: '由 DBA 在主库上执行 **sys.sp_cdc_enable_db**，为源数据库启用 CDC。'
+        },
+        {
+            key: '增量表模式',
+            desc: '连接主库时，按是否需要同步 DDL [选择 CDC 模式](/docs/dataMigrationAndSync/datasource_func/SqlServer/sync_cdc_cdc)。[从 Always On 备库同步](/docs/dataMigrationAndSync/datasource_func/SqlServer/sqlserver_always_on)时只支持静态 CDC。'
+        }
+    ],
+    notice: [
+        {
+            key: '表结构变更',
+            desc: '目标端为关系型数据库时，参见 [SQL Server 源端表结构变更](/docs/dataMigrationAndSync/datasource_func/SqlServer/sqlserver_ddl)。'
         }
     ],
     params: [

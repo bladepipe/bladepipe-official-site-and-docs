@@ -67,6 +67,7 @@ const sidebars: SidebarsConfig = {
                 "operation/job_manage/create_job/create_period_full_job",
                 "operation/job_manage/create_job/create_virtual_col_job",
                 "operation/job_manage/create_job/create_target_pk_job",
+                "operation/job_manage/create_job/create_operation_history_job",
                 "operation/job_manage/create_job/create_verification_correction_job",
                 "operation/job_manage/create_job/create_retl_job"
               ]
@@ -292,10 +293,12 @@ const sidebars: SidebarsConfig = {
               "type": "category",
               "label": "SQL Server",
               "items": [
-                "dataMigrationAndSync/datasource_func/SqlServer/privs_for_sqlserver",
                 "dataMigrationAndSync/datasource_func/SqlServer/sync_cdc_cdc",
-                "dataMigrationAndSync/datasource_func/SqlServer/update_multi_pos",
-                "dataMigrationAndSync/datasource_func/SqlServer/open_sqlserver_heartbeat"
+                "dataMigrationAndSync/datasource_func/SqlServer/privs_for_sqlserver",
+                "dataMigrationAndSync/datasource_func/SqlServer/sqlserver_always_on",
+                "dataMigrationAndSync/datasource_func/SqlServer/open_sqlserver_heartbeat",
+                "dataMigrationAndSync/datasource_func/SqlServer/sqlserver_ddl",
+                "dataMigrationAndSync/datasource_func/SqlServer/update_multi_pos"
               ]
             },
             {

@@ -49,7 +49,7 @@ SQL Server CDC 的增量读取入口不是业务表本身，而是启用 CDC 后
 
 SQL Server CDC 初始化需要较高权限。数据库级 CDC 需要 `sysadmin` 服务器角色，表级 CDC 和 capture instance 创建则需要 `db_owner` 角色。这些操作通常由 DBA 在主库侧一次性完成。
 
-这里说的"[静态 CDC](https://www.clougence.com/docs/dataMigrationAndSync/datasource_func/SqlServer/sync_cdc_mode)"，指的是 CDC 相关对象由 DBA 预先创建完成，后续同步任务在运行阶段不再动态创建 capture instance，只消费已经准备好的 CDC 表和元数据。
+这里说的"[静态 CDC](https://www.clougence.com/docs/dataMigrationAndSync/datasource_func/SqlServer/sync_cdc_cdc)"，指的是 CDC 相关对象由 DBA 预先创建完成，后续同步任务在运行阶段不再动态创建 capture instance，只消费已经准备好的 CDC 表和元数据。
 
 这种模式下，DBA 可以提前按固定格式（`db_schema_table_cc_static`）为订阅表创建好 CDC capture instance。后续同步账号只需对业务 schema 和 cdc schema 拥有 `SELECT` 权限，即可持续消费 CDC 数据，不再需要任何写入或管理类权限。
 

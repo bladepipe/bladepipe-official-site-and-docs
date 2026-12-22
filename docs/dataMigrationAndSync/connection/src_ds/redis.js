@@ -2,43 +2,63 @@ export const Redis = {
     notice: [
         {
             key: 'Failover Compatibility',
-            desc: 'Redis 3.x, due to its use of an earlier version of PSYNC, has poor failover compatibility and carries a risk of data loss.'
+            desc: 'After a Redis 3.x failover, PSYNC cannot resume, and data can be lost.'
         },
         {
             key: 'Replication Backlog Configuration',
-            desc: 'The default Redis replication parameter <b>repl-backlog-size</b> is too small. If there is significant data synchronization latency, it may trigger a FULL SYNC for full initialization. It is recommended to increase the value of this parameter.'
+            desc: 'If writes during a disconnect exceed the replication backlog, Redis may be unable to resume from the saved offset. Size <b>repl-backlog-size</b> for the peak write rate and expected downtime.'
         }
     ],
     prepare: [
         {
             key: 'Command Preparation',
-            desc: 'The <b>PSYNC</b> command can be executed (may not be supported by managed cloud services).'
+            desc: 'The source account must be able to run PSYNC. Some managed Redis services do not offer PSYNC.'
         },
         {
             key: 'Port Preparation',
-            desc: 'Allow the migration and sync node (Worker) to connect to the Redis port and Sentinel port (if available).'
+            desc: 'The sync node must reach every Redis node. With Sentinel, it must also reach the Sentinel nodes.'
         }
     ],
     params: [
         {
             key: 'dbHeartbeatIntervalSec',
-            desc: 'Interval for sending the <b>PING</b> command.'
+            desc: 'Interval for <b>REPLCONF ACK</b> on the replication connection, in seconds. The range is 1 to 60. The default is 1.'
+        },
+        {
+            key: 'dbHeartbeatToleranceStep',
+            desc: 'Upper bound on the gap between the offset already read and the source replication offset, in bytes. The default is 20000. The task compares them every 10 seconds. Initial sync never counts as caught up. After initial sync, a gap at or below this value counts as caught up. The task then records the heartbeat time on its position. It sends no Redis command to the target. It reports replication lag when every node returns progress. A missing value or a value below 0 counts as 20000.'
         },
         {
             key: 'deCycle',
-            desc: 'Enable event filtering in bidirectional data synchronization, which <b>filters out the specific events to prevent circular data replication</b> in the Incremental stage.'
+            desc: 'When true, bidirectional sync drops incremental events that carry the loop marker.'
         },
         {
             key: 'deCycleMode',
-            desc: 'Bidirectional data synchronization event filter modes: GET_KEY represents <b>query</b> marking mode, and DEL_KEY represents <b>delete</b> marking mode.'
+            desc: 'GET_KEY and DEL_KEY both read the marker first. A value filters the event. GET_KEY leaves the marker. DEL_KEY deletes it after the read. TX_SIGN writes the marker inside the transaction and drops commands after that marker in the same transaction. The default is TX_SIGN.'
         },
         {
             key: 'enableDbMapping',
-            desc: 'Enable Redis DB mapping. Make sure that <b>the number of DBs in the source and target instances are equal</b>.'
+            desc: 'By default, data is written to DB 0 on the target. When enabled, data is written to the target DB with the same index as the source'
+        },
+        {
+            key: 'skipIncreRdb',
+            desc: 'When enabled, the incremental task does not write the RDB snapshot to the target on first connection or on reconnect'
+        },
+        {
+            key: 'skipCommands',
+            desc: 'Commands to skip, as a JSON array such as ["SET","DEL"]. The default is ["PUBLISH"]. Remove <b>PUBLISH</b> from the list to sync it.'
+        },
+        {
+            key: 'asyncCachedBytes',
+            desc: 'Asynchronous read buffer for each replication connection, in bytes. The default is 524288, which is 512 KiB. The range is 1024 to 1048576.'
+        },
+        {
+            key: 'rateLimit',
+            desc: 'Replication stream read limit, in bytes per second. 0 means no limit.'
         },
         {
             key: 'deCycleEventExpireSec',
-            desc: 'Expiration time for the specific events to prevent circular data replication written to the target instance; <b><0 means the events won‘t expired</b>.'
+            desc: 'How long a loop marker stays on the target, in seconds. A value above 0 sets that TTL. 0 and any value below 0 set no TTL. The default is -1.'
         },
         {
             key: 'extractorQueueSize',
@@ -46,7 +66,7 @@ export const Redis = {
         },
         {
             key: 'inputStreamBufferSize',
-            desc: 'Buffer size of byte streams for receiving Redis response.'
+            desc: 'Input buffer size for Redis responses, in bytes.'
         },
         {
             key: 'connAndSoTimeoutMs',
@@ -62,7 +82,7 @@ export const Redis = {
         },
         {
             key: 'isSentinel',
-            desc: 'true represents <b>Redis Sentinel Cluster</b>, while false represents <b>Single Node or Sharded Cluster</b>.'
+            desc: 'true means Sentinel. false means a single node or a sharded cluster.'
         },
         {
             key: 'sentinelUser',
@@ -74,7 +94,11 @@ export const Redis = {
         },
         {
             key: 'sentinelMasterName',
-            desc: '<b>Master Name</b> specified in the Redis Sentinel configuration.'
+            desc: 'The Master Name in the Sentinel configuration.'
+        },
+        {
+            key: 'enableWriteDeReplay',
+            desc: 'When true, non-idempotent incremental commands such as INCR and DECR are wrapped in a replay guard and are not run again on replay. This applies to a Sentinel target or a non-cluster target. A cluster target stays off. The default is false.'
         }
     ]
 }

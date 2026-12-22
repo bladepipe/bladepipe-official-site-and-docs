@@ -28,7 +28,7 @@ BladePipe realizes Redis-Redis data sync based on Redis PSYNC command.
 ![redis_redis_sync_1](../assets/blog/tech_share/redis_redis_sync/redis_redis_sync_1.png)
 
 ## Limitation
-Cloud-hosted Redis data sync is not supported yet, because cloud-hosted Redis adopts the forward proxy, making the PSYNC command invalid.
+For managed Redis, check that the source endpoint and account allow **PSYNC**. Some proxies block this command.
 
 
 ## Procedure
@@ -48,17 +48,17 @@ Follow the instructions in [Install Worker (Docker)](https://www.bladepipe.com/d
 
 1. Click **DataJob** > [**Create DataJob**](https://www.bladepipe.com/docs/operation/job_manage/create_job/create_full_incre_task/).
 2. Select the source and target DataSources, and click **Test Connection** to ensure the connection to the source and target DataSources are both successful.
-3. In **Advanced** setting below the source instance, select **Enable DB Mapping**: yes / no.
+3. In the source **Advanced** settings, set **Skip RDB Snapshot** to **No**. The example uses DB 0 on the target. To keep the source DB indexes, set **Write to Same DB Index** to **Yes**.
     
    :::info
-   If you enable DB mapping, please make sure that the number of DBs in the source instance and the target instance is the same.
+   The target must have the corresponding databases when **Write to Same DB Index** is enabled.
    :::
 
-   ![](../assets/blog/tech_share/redis_redis_sync/redis_redis_2.png)
+   ![](../assets/blog/data_insights/redis_bidirectional_sync_anti_loop/2.png)
 
-4. Select **Incremental** for DataJob Type, together with the **Full Data** option.
+4. Click **Next** and select **Incremental**. In this example, **Start Automatically** is off.
 
-    ![](../assets/blog/tech_share/redis_redis_sync/redis_redis_3.png)
+    ![](../assets/blog/data_insights/redis_bidirectional_sync_anti_loop/3.png)
 
 
 5. Confirm the DataJob creation.
@@ -72,8 +72,8 @@ Follow the instructions in [Install Worker (Docker)](https://www.bladepipe.com/d
     - Completion of DataJob creation
    :::
 
-6. Now the DataJob is created and started. BladePipe will automatically run the following DataTasks:
-   - **Full Data Migration**: All existing data from the source instance will be fully migrated to the target instance.
-   - **Incremental Synchronization**: Ongoing data changes will be continuously synchronized to the target database with ultra-low latency.
+6. Start the DataJob manually. BladePipe runs the following steps.
+   - **Initial snapshot**. The incremental DataJob loads the source RDB snapshot into the target.
+   - **Incremental sync**. The DataJob applies subsequent commands to the target.
   
-   ![](../assets/blog/tech_share/redis_redis_sync/redis_redis_5.png)
+   ![](../assets/blog/data_insights/redis_bidirectional_sync_anti_loop/4.png)

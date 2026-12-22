@@ -1,8 +1,8 @@
 export const Redis = {
     main_function: [
         {
-            key: '全量迁移、增量同步一体化',
-            desc: '通过执行 <b>PSYNC</b> 指令同步数据, 可选历史数据初始化'
+            key: '全量迁移和增量同步',
+            desc: '全量迁移和增量同步可分别创建任务。增量任务首次连接时默认通过 <b>PSYNC</b> 先接收复制快照，把已有数据写入对端，再同步后续命令。<b>skipIncreRdb</b> 为 true 时，不把这份快照写入对端'
         },
         {
             key: '回溯位点',
@@ -14,29 +14,21 @@ export const Redis = {
         },
         {
             key: '指令支持',
-            desc: '当前支持以下指令(不断增加丰富): ' +
-                '\n- <b>SET</b>, <b>SETNX</b>, <b>SETEX</b>, <b>APPEND</b>, <b>GETSET</b>, <b>HSET</b>, <b>HSETNX</b>, <b>MSET</b>, <b>HMSET</b> ' +
-                '\n- <b>DEL</b>, <b>HDEL</b>, <b>UnLink</b> ' +
-                '\n- <b>INCR</b>, <b>INCRBY</b>, <b>HINCRBY</b>, <b>DECR</b>, <b>DECRBY</b> ' +
-                '\n- <b>LPUSH</b>, <b>RPUSH</b>, <b>LSET</b>, <b>LINSERT</b>, <b>LREM</b>, <b>LPOP</b>, <b>RPOP</b>, <b>LTRIM</b> ' +
-                '\n- <b>SADD</b>, <b>ZADD</b>, <b>ZREM</b>, <b>ZREMRANGEBYSCORE</b>, <b>SREM</b>, <b>ZINCRBY</b>, <b>ZREMRANGEBYRANK</b>, <b>ZREMRANGEBYLEX</b> ' +
-                '\n- <b>EXPIRE</b>, <b>PExpire</b>, <b>RENAME</b>, <b>Eval</b>, <b>PUBLISH</b>'
+            desc: '增量同步支持以下指令: ' +
+                '\n- <b>SET</b> 写出 <b>EX</b>、<b>PX</b>、<b>EXAT</b>、<b>PXAT</b>、<b>KEEPTTL</b>。源端 <b>NX</b>、<b>XX</b>、<b>GET</b> 不会写到对端。还支持 <b>SETNX</b>、<b>SETEX</b>、<b>PSETEX</b>、<b>APPEND</b>、<b>GETSET</b>、<b>MSET</b> ' +
+                '\n- <b>HSET</b>、<b>HSETNX</b>、<b>HMSET</b>、<b>HDEL</b>、<b>HINCRBY</b> ' +
+                '\n- <b>DEL</b>、<b>UNLINK</b>、<b>RENAME</b> ' +
+                '\n- <b>INCR</b>、<b>INCRBY</b>、<b>DECR</b>、<b>DECRBY</b> ' +
+                '\n- <b>LPUSH</b>、<b>RPUSH</b>、<b>LSET</b>、<b>LINSERT</b>、<b>LREM</b>、<b>LPOP</b>、<b>RPOP</b>、<b>LTRIM</b>。<b>LPOP</b> 和 <b>RPOP</b> 的 <b>COUNT</b> 需要 Redis 6.2 或更高版本' +
+                '\n- <b>SADD</b>、<b>SREM</b>、<b>ZADD</b>、<b>ZREM</b>、<b>ZINCRBY</b>、<b>ZREMRANGEBYSCORE</b>、<b>ZREMRANGEBYRANK</b>、<b>ZREMRANGEBYLEX</b> ' +
+                '\n- <b>EXPIRE</b>、<b>PEXPIRE</b>、<b>PEXPIREAT</b> ' +
+                '\n- <b>EVAL</b>、<b>EVALSHA</b>、<b>SCRIPT LOAD</b>、<b>SCRIPT FLUSH</b>、<b>PUBLISH</b>。<b>PUBLISH</b> 默认在 <b>skipCommands</b> 中，从列表去掉后才会同步'
         },
     ],
     master_function: [
         {
             key: 'Redis 双向同步',
-            desc: '支持全量迁移、增量同步双向防循环，文档：[Redis 双向数据同步](../../../bestPractice/redis_loop_data_sync)'
-        },
-        {
-            key: 'Redis 双向同步指令支持',
-            desc: '当前双向同步支持以下指令(不断增加丰富): ' +
-                '\n- <b>SET</b>, <b>SETNX</b>, <b>SETEX</b>, <b>APPEND</b>, <b>GETSET</b>, <b>HSET</b>, <b>HSETNX</b>, <b>MSET</b>, <b>HMSET</b> ' +
-                '\n- <b>DEL</b>, <b>HDEL</b>, <b>UnLink</b>' +
-                '\n- <b>INCR</b>, <b>INCRBY</b>, <b>HINCRBY</b> ' +
-                '\n- <b>LPUSH</b>, <b>RPUSH</b>, <b>LSET</b>, <b>LINSERT</b>, <b>LREM</b>, <b>LPOP</b>, <b>RPOP</b>, <b>LTRIM</b> ' +
-                '\n- <b>SADD</b>, <b>ZADD</b>, <b>ZREM</b>, <b>ZREMRANGEBYSCORE</b>, <b>SREM</b>, <b>ZREMRANGEBYRANK</b>, <b>ZREMRANGEBYLEX</b> ' +
-                '\n- <b>EXPIRE</b>, <b>PExpire</b>, <b>Eval</b>, <b>PUBLISH</b>'
+            desc: '双向同步支持与单向同步相同的指令。两个方向都需开启防循环。'
         }
     ],
     notice: [],

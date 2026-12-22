@@ -128,9 +128,11 @@ We considered:
 - local development experience
 - API and SQL flexibility
 
-### 5. Pricing Predictability
+### 5. Data Pipeline Pricing and Predictability
 
 One of the fastest ways to lose trust internally is surprise infrastructure costs.
+
+When comparing **data pipeline pricing**, estimate the full monthly cost at your expected workload. Depending on the tool, charges may be based on active rows, data volume, compute or credits, connectors, infrastructure, or a combination. Include storage, data transfer, and the engineering time needed to operate self-managed components. Review each vendor's current pricing terms before comparing totals; see [BladePipe pricing](https://www.bladepipe.com/pricing/) for its current plans.
 
 This is especially true with:
 

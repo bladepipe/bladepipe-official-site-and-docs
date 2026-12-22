@@ -29,7 +29,7 @@ description: This topic describes how to create a scheduled scan (rETL) sync Dat
 | Iceberg -> MySQL | Scheduled Scan | / | `TIMESTAMP` |
 | Iceberg -> Redshift | Scheduled Scan | / | `TIMESTAMP` |
 | Elasticsearch -> Elasticsearch | Scheduled Scan | Truncate Target | `date` (including timestamp formats), `date_nanos`, `CC_TYPE_ES_TIMESTAMP` |
-| Google Ads -> MySQL | Scheduled Scan | Truncate Target | `DATE` |
+| [Google Ads -> MySQL](/blog/tech_share/google_ads_to_mysql/) | Scheduled Scan | Truncate Target | `DATE` |
 | VastBase -> Dameng | Scheduled Scan | Truncate Target | `TIMESTAMP WITH TIME ZONE`, `TIMESTAMP WITHOUT TIME ZONE` |
 | Dameng -> StarRocks | Scheduled Scan | / | `TIMESTAMP` |
 | OssFile -> PostgreSQL | Scheduled Scan | Truncate Target<b><sup>4</sup></b> | / |

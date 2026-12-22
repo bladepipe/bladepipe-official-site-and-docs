@@ -14,7 +14,7 @@ Large language models (LLMs) are getting better and smarter by the day—but the
 
 To fill these gaps, a few key ideas have started to take off: RAG (Retrieval-Augmented Generation), Function Calling, MCP (Model Context Protocol), and AI Agents. These tools help models stay up to date, connect with real-world tools, and even complete tasks for you.
 
-BladePipe recently launched a new feature called RagApi, which brings these ideas together in a powerful and easy-to-use way. In this blog, we’ll walk you through what each of these terms means, how they work, and how BladePipe puts them into action.
+BladePipe recently launched a new feature called [RagApi](ragapi_cloud.md), which brings these ideas together in a powerful and easy-to-use way. In this blog, we’ll walk you through what each of these terms means, how they work, and how BladePipe puts them into action.
 
 ## RAG: Retrieval-Augmented Generation
 
@@ -486,7 +486,7 @@ data: {"result":{"content":[{"type":"text","text":"Tool weather for California: 
 ```
 
 #### Stdio (Local Plug-in)
-Stdio mode is suitable for plug-ins running locally. The model talks to the MCP Server via standard input/output. It doesn't need internet, great for on-premise or secure environments.
+Stdio mode is suitable for plug-ins running locally. The model talks to the MCP Server via standard input/output. It doesn't need internet, great for [on-premise or secure environments](ragapi_ollama.md).
 
 
 Example: Call a weather service using Stdio:      

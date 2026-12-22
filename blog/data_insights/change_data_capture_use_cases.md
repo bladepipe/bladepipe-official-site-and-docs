@@ -19,7 +19,7 @@ Let's break it down.
 
 ## Why Use CDC Instead of Batch ETL?
 
-For years, [batch ETL](../data_insights/etl_vs_elt.md#what-is-etl-and-how-does-it-work) pipelines were good enough. Extract data nightly, transform it, load it into a warehouse, and generate reports the next morning.
+For years, [batch ETL](./etl_steps_explained.md) pipelines were good enough. Extract data nightly, transform it, load it into a warehouse, and generate reports the next morning.
 
 But today's systems operate differently.
 
@@ -59,7 +59,7 @@ A database change is more than a row mutation - it's a business event:
 
 When you capture changes continuously, you capture the flow of business itself.
 
-That's why static snapshots are no longer enough. Modern systems need a reliable stream of change - which is exactly what most **CDC applications** are designed to provide.
+For these **CDC applications**, static snapshots are not enough; they need a reliable stream of changes. That need is one key distinction between [CDC and batch processing](https://www.bladepipe.com/blog/data_insights/cdc_vs_batch_processing/).
 
 ## How Change Data Capture Turns Databases into Event Streams
 ![Change Data Capture (CDC) process diagram](../assets/blog/data_insights/cdc_use_case/cdc_architecture_flow.png)

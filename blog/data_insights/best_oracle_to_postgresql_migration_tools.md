@@ -186,7 +186,7 @@ If the migration is already part of an AWS modernization program, DMS is often o
 
 **Best for:** Enterprise heterogeneous replication with strong platform breadth
 
-**Qlik Replicate** is often shortlisted for enterprise data movement projects that involve multiple platforms and high operational expectations.
+[**Qlik Replicate**](qlik_replicate_alternatives.md) is often shortlisted for enterprise data movement projects that involve multiple platforms and high operational expectations.
 
 Why it fits:
 

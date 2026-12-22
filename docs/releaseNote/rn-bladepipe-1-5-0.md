@@ -9,7 +9,7 @@ Version: 1.5.0
 
 ## Highlights
 - Support **StarRocks / Doris / Redshift > MySQL** [scheduled scan](../operation/job_manage/create_job/create_retl_job.md). Users can specify an incremental field to achieve incremental sync. Before each scan, users can choose to truncate the target or rename and create tables.
-- Support **Elasticsearch > Elasticsearch** scheduled scan. Users can specify an incremental field to achieve incremental sync.
+- Support **[Elasticsearch > Elasticsearch](/blog/tech_share/elasticsearch_sync_without_logstash/)** scheduled scan. Users can specify an incremental field to achieve incremental sync.
 - Support scheduled **file-to-PostgreSQL migration** (OSS / S3 / POSIX) with vector embedding. Users can clean up the file embeddings in the target before each scan to achieve incremental sync.
 
 ## New Pipelines

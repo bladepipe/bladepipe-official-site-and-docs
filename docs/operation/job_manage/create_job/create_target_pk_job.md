@@ -1,6 +1,6 @@
 ---
 id: create_target_pk_job
-title: Set Target Primary Keys
+title: Primary Keys Change
 description: Learn how to set target primary keys during data synchronization to accurately map and manage your target database tables.
 ---
 

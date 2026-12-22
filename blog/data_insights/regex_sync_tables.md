@@ -32,7 +32,7 @@ The challenge of multi-table synchronization isn’t just about volume. The real
 Teams usually fall back on one of two strategies:
 
 + **Manual whitelisting**: It's the most common practice, which defines a clear scope, and you have fine-grained control over transformations and mappings. But it's easy to miss tables, and you have to bear high operational burden. 
-+ **Full-database replication**: To avoid missing tables, some teams replicate everything. In this case, no table will be missed. However, you have no flexibility to filter out unnecessary tables. Besides, it still requires tracking schema metadata for every table, and metadata size grows linearly with table count. 
++ **[Full-database replication](data_replication_solutions.md)**: To avoid missing tables, some teams replicate everything. In this case, no table will be missed. However, you have no flexibility to filter out unnecessary tables. Besides, it still requires tracking schema metadata for every table, and metadata size grows linearly with table count.
   
 ![](../assets/blog/data_insights/regex_sync_tables/0-2.png)
 
@@ -41,7 +41,7 @@ At their core, both approaches rely on the same idea: enumerating tables. As the
 ## A different approach: match tables by expression
 [BladePipe](https://www.bladepipe.com/) takes a different path: **stop enumerating tables, and start describing them**.
 
-Based on this principle, BladePipe supports regex-based table name matching. Any table whose name matches the expression is automatically included in the sync task. That means, one expression can cover thousands or tens of thousands of tables.
+Based on this principle, BladePipe supports [regex-based table name matching](/docs/operation/job_manage/create_job/create_regex_table_job/). Any table whose name matches the expression is automatically included in the sync task. That means, one expression can cover thousands or tens of thousands of tables.
 
 Examples:
 - Tables like AAAA_1, AAAA_2, AAAA_123: `^AAAA_\d+$`

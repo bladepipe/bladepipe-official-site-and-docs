@@ -8,7 +8,7 @@ tags:
   - data_insights
 image: /img/blog/data_insights/dynamodb_vs_mongodb.png
 ---
-Choosing the right database for a given application is always a problem for data engineers. Two popular NoSQL database options that frequently come up are AWS DynamoDB and MongoDB. Both offer scalability and flexibility but differ significantly in their architecture, features, and operational characteristics. This blog provides a comprehensive comparison to help you make an informed decision.
+[Choosing the right database](database_types_selection_guide.md) for a given application is always a problem for data engineers. Two popular NoSQL database options that frequently come up are AWS DynamoDB and MongoDB. Both offer scalability and flexibility but differ significantly in their architecture, features, and operational characteristics. This blog provides a comprehensive comparison to help you make an informed decision.
 
 ## What is Amazon DynamoDB?
 [Amazon DynamoDB](https://aws.amazon.com/dynamodb/) is Amazon’s fully managed, serverless NoSQL service. It supports both key–value and document data, scales automatically, and delivers single-digit millisecond response times at any size. Features like global tables, on-demand scaling, and tight integration with AWS services make it a go-to for high-scale workloads.
@@ -17,7 +17,7 @@ Choosing the right database for a given application is always a problem for data
 - **Fully managed service**: No server to manage. DynamoDB automatically partitions data and scales throughput, eliminating operational overhead.
 - **Low-latency at scale**: It is designed for consistent millisecond latency for reads and writes, even under heavy load.
 - **Deep AWS integration**: It natively integrated with Lambda, API Gateway, Kinesis, CloudWatch, and IAM, simplifying building serverless architectures.
-- **Global replication**: Its global table offers multi-region, active-active replication that automatically keeps multiple copies of a DynamoDB table in sync across different AWS Regions.
+- **[Global replication](geo_redundancy.md)**: Its global table offers multi-region, active-active replication that automatically keeps multiple copies of a DynamoDB table in sync across different AWS Regions.
 
 **Pricing**:   
 DynamoDB has [two pricing modes](https://aws.amazon.com/dynamodb/pricing): **On‑Demand** (pay per request) and **Provisioned** (buy read/write capacity units). On-demand is simple for unpredictable or spiky traffic, while provisioned is more cost-efficient for steady high throughput. 
@@ -120,6 +120,6 @@ Real-world case: [How Novo Nordisk accelerates time to value with GenAI and Mong
 ## Stream Data to DynamoDB and MongoDB Easily
 In real-world architectures, DynamoDB and MongoDB don’t exist in isolation. They’re part of a larger data ecosystem that needs to move information in and out in real time. 
 
-This is where [BladePipe](https://www.bladepipe.com) fits perfectly. As a real-time, end-to-end data replication tool, it supports 40+ out-of-the-box connectors. It captures data changes (CDC) from multiple sources and continuously sync them into DynamoDB or MongoDB with sub-second latency. This ensures both databases always have fresh, consistent data without manual ETL jobs or complex pipelines. Both [on-prem and cloud deployment](https://www.bladepipe.com/pricing/) is supported. 
+This is where [BladePipe](https://www.bladepipe.com) fits perfectly. As a real-time, end-to-end [data replication tool](data_replication_solutions.md), it supports 40+ out-of-the-box connectors. It captures data changes (CDC) from multiple sources and continuously sync them into DynamoDB or MongoDB with sub-second latency. This ensures both databases always have fresh, consistent data without manual ETL jobs or complex pipelines. Both [on-prem and cloud deployment](https://www.bladepipe.com/pricing/) is supported.
 
 With BladePipe, teams only need to focus on building applications, not moving data.

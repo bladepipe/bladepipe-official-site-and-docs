@@ -26,4 +26,4 @@ Now customers have more subscription options than ever before. They can choose t
 
 
 ## Getting Started
-We’re excited to bring BladePipe to even more data teams through the convenience and scale of AWS. Whether you're syncing data to your data warehouses, or building real-time apps, BladePipe is ready to elevate your data integration process. Click [here](https://aws.amazon.com/marketplace/pp/prodview-3moxhopumtmdc) to have a try!
+We’re excited to bring BladePipe to even more data teams through the convenience and scale of AWS. Whether you're syncing data to your [data warehouses](../data_insights/data_warehouses_tools.md), or building [real-time apps](../data_insights/data_streaming_platforms.md), BladePipe is ready to elevate your data integration process. Click [here](https://aws.amazon.com/marketplace/pp/prodview-3moxhopumtmdc) to have a try!

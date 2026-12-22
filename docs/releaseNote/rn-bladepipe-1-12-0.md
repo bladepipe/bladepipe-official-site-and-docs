@@ -18,7 +18,7 @@ Version: 1.12.0
 
 ## New Features
 
-* Kudu targets now support schema migration, full migration, incremental sync, data verification, and data correction. Full migration can now drop and recreate the target table before loading data.
+* [Kudu targets](/blog/data_insights/apache_kudu_cdc_data_sync/) now support schema migration, full migration, incremental sync, data verification, and data correction. Full migration can now drop and recreate the target table before loading data.
 * Kudu incremental sync now supports `CREATE TABLE`, `DROP TABLE`, adding and dropping columns, table and column renames, setting and removing default values, and table and column comments. Duplicate DDL replay is handled, and target metadata is refreshed after DDL execution.
 * Kudu targets now support batch writes, with flushes triggered by row count, elapsed time, or data volume. (Parameter: `enableBatchWrite`; enabled by default for new jobs.)
 * Full migration queries for MySQL, OceanBase for MySQL, PolarDB for MySQL, and PolarDB-X for MySQL can now specify `FORCE INDEX` hints to improve performance with complex filter conditions.
@@ -54,7 +54,7 @@ Version: 1.12.0
 * Improved strongly typed writes to StarRocks targets, fixing writes of Map, Array, Struct, and Varbinary values.
 * Improved strongly typed writes to Doris targets, fixing precision loss for LargeInt, Decimal, and DecimalV3 values.
 * Redis jobs that previously combined full and incremental sync are now split into separate full migration and incremental sync jobs.
-* Improved Redis bidirectional sync loop prevention by filtering loop-prevention commands earlier, reducing load on Redis instances.
+* Improved [Redis bidirectional sync loop prevention](/blog/data_insights/redis_bidirectional_sync_anti_loop/) by filtering loop-prevention commands earlier, reducing load on Redis instances.
 * Improved SQL Server source catch-up checks so slow remote queries do not block job start or stop operations.
 * Improved sub-job configuration inheritance when subscriptions are modified. Sub-jobs now retain the parent job's time zone, write strategy, datasource connection, and capture settings.
 * Job exports now include parameters related to performance, making diagnosis and optimization more efficient.

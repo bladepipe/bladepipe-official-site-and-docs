@@ -78,7 +78,7 @@ Redis 写入数据时可设置缓存过期时间。CloudCanal 创建任务时，
 
 ### Redis 主备切换了怎么办？
 
-- CloudCanal 使用了 JedisCluster 进行写入，能自动感知主备变化
+- 对于 Redis 分片集群，CloudCanal 通过 JedisCluster 自动识别新的主节点。
 
 ### Redis 更换节点怎么办？
 

@@ -44,7 +44,7 @@ The change source depends on the database:
 | Oracle | Redo logs, archived logs, or LogMiner/XStream-style mechanisms |
 | MongoDB | Oplog or change streams |
 
-Log-based CDC reads the database's own change record. It avoids table scans and captures deletes, transaction order, and low-latency updates more reliably than polling.
+For PostgreSQL, [logical replication and replication slots](./postgresql_change_data_capture.md) expose WAL changes to a CDC connector. More generally, log-based CDC reads each database's own change record. It avoids table scans and captures deletes, transaction order, and low-latency updates more reliably than polling.
 
 ## How Kafka CDC Works
 

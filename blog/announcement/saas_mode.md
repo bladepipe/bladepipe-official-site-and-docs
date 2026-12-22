@@ -8,7 +8,7 @@ tags:
   - announcement
 image: /img/blog/announcement/saas_mode.png
 ---
-When you need to sync data across clouds or regions, traditional migration tools often feel too complex to deploy, too hard to configure, and too costly to maintain.
+When you need to [sync data across clouds or regions](../data_insights/cross_region_database_sync_saas_byoc.md), traditional migration tools often feel too complex to deploy, too hard to configure, and too costly to maintain.
 
 That’s why BladePipe has launched its SaaS Managed mode. No deployment or maintenance is required, and you'll enjoy secure and effortless real-time replication.
 
@@ -16,7 +16,7 @@ This article walks through the design and key features of this new mode.
 
 ## Why Fully Managed?
 Before this release, BladePipe offered two common deployment options:
-- **On-Prem**: Best for enterprises with strict data control, but requires managing resources yourself.
+- [**On-Prem**](../data_insights/on_premise_data_integration_tools.md): Best for enterprises with strict data control, but requires managing resources yourself.
 - **BYOC (Bring Your Own Cloud)**: Runs on your own cloud environment for flexibility, yet still involves managing servers and networks. 
 
 However, we noticed a gap. Many small teams or temporary projects simply don’t want to deal with infrastructure and ops.
@@ -26,7 +26,7 @@ So we built **SaaS Managed** mode, where BladePipe takes care of task scheduling
 BladePipe SaaS is now available in **Singapore** and **California** for low-latency access.
 
 ## Architecture Overview
-Traditional data replication setups usually involve three parts: a control platform, data sync clients, and source/target databases.
+Traditional [data replication](../data_insights/data_replication_solutions.md) setups usually involve three parts: a control platform, data sync clients, and source/target databases.
 
 In the SaaS Managed mode, BladePipe hosts both the control platform and the data sync clients in the cloud.
 

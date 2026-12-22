@@ -22,7 +22,7 @@ const SQLServer = {
         },
         {
             key: '重置位点',
-            desc: '不支持'
+            desc: '静态 CDC 支持按表调整起始时间，参见 [SQL Server 多位点修改说明](/docs/dataMigrationAndSync/datasource_func/SqlServer/update_multi_pos)'
         },
         {
             key: '表名映射',

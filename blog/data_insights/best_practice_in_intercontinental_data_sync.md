@@ -11,7 +11,7 @@ image: /img/blog/data_insights/best_practice_in_intercontinental_data_sync.png
 
 When it comes to moving data across vast distances, particularly between continents, businesses often face a range of challenges that can impact performance. At [BladePipe](https://www.bladepipe.com), we regularly help enterprises tackle these hurdles. The most common question we receive is: **What’s the best way to deploy BladePipe for optimal performance?**
 
-While we can offer general advice based on our experience, the reality is that these tasks come with many variables. This article explores the best practice for intercontinental data migration and sync, blending theory with hands-on insights from real-world experiments.
+While we can offer general advice based on our experience, the reality is that these tasks come with many variables. This article explores the best practice for [intercontinental data migration and sync](cross_region_database_sync_saas_byoc.md), blending theory with hands-on insights from real-world experiments.
 
 ## Challenges of Intercontinental Data Sync
 
@@ -39,7 +39,7 @@ On the target side, since all data is inserted via INSERT operations, BladePipe 
 - INSERT rewriting (e.g., converting multiple rows into `insert..values(),(),()`)
 
 ### Data Sync Techniques
-BladePipe supports different methods for capturing incremental changes depending on the source database. Here’s a quick look:
+BladePipe supports different methods for [capturing incremental changes](change_data_capture_cdc.md) depending on the source database. Here’s a quick look:
 
 |  Source Database   |Incremental Capture Method  | 
 | ------------ | ----- |
