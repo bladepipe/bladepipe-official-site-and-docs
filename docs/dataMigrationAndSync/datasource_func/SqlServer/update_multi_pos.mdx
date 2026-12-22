@@ -1,17 +1,14 @@
 ---
 id: update_multi_pos
 title: Modify SQL Server Offsets
-description: Explain how to modify SQL Server Change Data Capture (CDC) offsets, specifically timestamps. 
+description: Explain how to modify SQL Server Change Data Capture (CDC) offsets, specifically timestamps.
 ---
 
 import JsonTimestampEditorEn from '@site/src/components/JsonTimestampEditorEn';
 
-## Overview
-This page explains how to modify the timestamps in multiple offsets to adjust the start time of data sync in the static mode of SQL Server CDC.
+In [static CDC mode](sync_cdc_mode.md), you can adjust the incremental sync start time for each table. Edit the offsets manually or use the [offset editor](#interactive-way).
 
-BladePipe supports two ways to modify the offsets: 
-- Manual way
-- Interactive way
+Stop the DataJob during the incremental phase. Back up the complete array and edit only the entries you need. When you [reset the position](../../../operation/job_manage/job_op/job_position.md), submit **the full array, including unchanged tables**, then restart the DataJob.
 
 ## Manual Way
 ### Original Offset
@@ -29,7 +26,7 @@ BladePipe supports two ways to modify the offsets:
 ]
 ```
 
-If you only want to modify the data sync time, you can manually update the value in the timestamp field to the new one and change commitLsn and seqVal to null:
+Set **timestamp** to the new start time in milliseconds and set **commitLsn** and **seqVal** to null.
 
 ### Modified Offset
 ```json

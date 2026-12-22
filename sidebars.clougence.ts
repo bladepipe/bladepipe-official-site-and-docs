@@ -293,10 +293,12 @@ const sidebars: SidebarsConfig = {
               "type": "category",
               "label": "SQL Server",
               "items": [
-                "dataMigrationAndSync/datasource_func/SqlServer/privs_for_sqlserver",
                 "dataMigrationAndSync/datasource_func/SqlServer/sync_cdc_cdc",
-                "dataMigrationAndSync/datasource_func/SqlServer/update_multi_pos",
-                "dataMigrationAndSync/datasource_func/SqlServer/open_sqlserver_heartbeat"
+                "dataMigrationAndSync/datasource_func/SqlServer/privs_for_sqlserver",
+                "dataMigrationAndSync/datasource_func/SqlServer/sqlserver_always_on",
+                "dataMigrationAndSync/datasource_func/SqlServer/open_sqlserver_heartbeat",
+                "dataMigrationAndSync/datasource_func/SqlServer/sqlserver_ddl",
+                "dataMigrationAndSync/datasource_func/SqlServer/update_multi_pos"
               ]
             },
             {

@@ -2,11 +2,21 @@ const SQLServer = {
     prepare: [
         {
             key: 'Permissions for Account',
-            desc: 'See [Required Permissions for SQL Server](../../datasource_func/SqlServer/privs_for_sqlserver).'
+            desc: 'See [Required Permissions for SQL Server](/docs/dataMigrationAndSync/datasource_func/SqlServer/privs_for_sqlserver/).'
         },
         {
             key: 'Enable SQL Server CDC',
-            desc: 'Run: exec [your_database].sys.sp_cdc_enable_db'
+            desc: 'Have a DBA run **sys.sp_cdc_enable_db** on the primary to enable CDC for the source database.'
+        },
+        {
+            key: 'Incremental Table Mode',
+            desc: 'On the primary, [choose a CDC mode](/docs/dataMigrationAndSync/datasource_func/SqlServer/sync_cdc_mode/) based on your DDL requirements. An [Always On readable secondary](/docs/dataMigrationAndSync/datasource_func/SqlServer/sqlserver_always_on/) requires static CDC.'
+        }
+    ],
+    notice: [
+        {
+            key: 'Schema Changes',
+            desc: 'For relational targets, see [SQL Server Source Schema Changes](/docs/dataMigrationAndSync/datasource_func/SqlServer/sqlserver_ddl/).'
         }
     ],
     params: [

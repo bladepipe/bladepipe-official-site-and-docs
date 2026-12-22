@@ -6,15 +6,12 @@ description: 了解如何修改 SQL Server 变更数据捕获 (CDC) 的位点信
 
 import JsonTimestampEditor from '@site/src/components/JsonTimestampEditor';
 
-## 简述
-本文用于说明：在 **SQL Server CDC 的静态模式** 下，如何修改多个位点中的时间戳字段（timestamp），以调整数据同步的起始时间。
+使用[静态 CDC 表模式](sync_cdc_mode.md)时，可以按表修改增量同步的起始时间。可手动编辑位点，也可以使用下方的[位点编辑器](#交互式编辑位点)。
 
-支持两种方式修改位点：
-- 手动编辑位点
-- 交互式编辑位点
+任务进入增量阶段后，停止任务，备份完整位点。只修改需要调整的表。执行[重置位点](../../../operation/job_manage/job_op/job_position.md)时，**提交所有表的位点**，再启动任务。
 
 ## 手动编辑位点
-### 原始位点位点
+### 原始位点
 
 ```json
 [
@@ -29,9 +26,9 @@ import JsonTimestampEditor from '@site/src/components/JsonTimestampEditor';
 ]
 ```
 
-如果你只想修改同步时间，可以手动将 timestamp 字段更新为新的时间戳，同时将 commitLsn 和 seqVal 改为 null：
+将 **timestamp** 改为新的毫秒时间戳，将 **commitLsn** 和 **seqVal** 设为 null。
 
-### 修改后示例：
+### 修改后示例
 ```json
 [
   {

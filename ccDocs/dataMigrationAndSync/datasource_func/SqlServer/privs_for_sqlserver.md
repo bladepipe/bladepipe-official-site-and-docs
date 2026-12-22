@@ -1,144 +1,101 @@
 ---
 id: privs_for_sqlserver
 title: SQL Server 需要的权限
-description: CloudCanal 在做 SQLServer 作为源/对端的数据迁移同步时，需要提供的账号有一些赋权。
+description: 为 CloudCanal 创建 SQL Server 同步账号，按源端 CDC 模式和目标端操作授予权限。
 ---
 
-本文介绍 SQL Server 作为源端或对端数据源迁移或同步数据时，CloudCanal 所需的账号权限。
-
-如果添加数据源时使用的 SQL Server 账号已经具有 DBA/SA 权限，则可忽略以下具体权限申请。
+import SqlServerCdcGenerator from '@site/src/components/SqlServerCdcGenerator';
 
 ## 账号创建
 
-若已准备好专用同步账号，可跳过本节。
+已有专用登录名时跳过本节。新建登录名时，先将密码占位符替换为符合实例密码策略的密码。
 
-1. 创建 CloudCanal 登录账号用于连接数据库。
-    ```sql
-    CREATE LOGIN [cloudcanal] 
-      WITH PASSWORD=N'cloudcanal', 
-          DEFAULT_DATABASE=[master], 
-          CHECK_EXPIRATION=OFF, 
-          CHECK_POLICY=OFF
-    ```
-2. 授权 CloudCanal 登录账号可以连接数据库。
-    ```sql
-    GRANT CONNECT SQL TO [cloudcanal]
-    ```
+```sql
+USE [master];
+CREATE LOGIN [cloudcanal] WITH PASSWORD = N'<请替换为实际密码>',
+    DEFAULT_DATABASE = [master];
+GRANT CONNECT SQL TO [cloudcanal];
+```
 
-## 作为源端权限
-CloudCanal 支持两种 CDC 模式：**动态 CDC 模式** 和 **静态 CDC 模式**，详细说明请参考 [SQL Server 源端同步模式说明](sync_cdc_mode.md)。
+## 作为源端 {#作为源端权限}
+
+先[选择 CDC 模式](sync_cdc_mode.md)。如果连接备库，直接按 [SQL Server 源端 Always On 备库配置](sqlserver_always_on.md)操作。
+
+### 创建数据库用户并启用 CDC
+
+以 Sales 为例，由具备 **sysadmin** 角色的 DBA 在主库上执行以下 SQL。
+
+```sql
+USE [Sales];
+IF USER_ID(N'cloudcanal') IS NULL
+    CREATE USER [cloudcanal] FOR LOGIN [cloudcanal];
+
+IF (SELECT is_cdc_enabled FROM sys.databases WHERE database_id = DB_ID()) = 0
+    EXEC sys.sp_cdc_enable_db;
+GO
+```
 
 ### 动态 CDC 模式
 
-1. 切换到 your_source_db 源端数据库，为下一步分配数据库用户做准备。
-    ```sql
-    USE [your_source_db]
-    ```
-2. 为 CloudCanal 登录账号分配同名数据库用户。
-    ```sql
-    CREATE USER [cloudcanal] FOR LOGIN [cloudcanal]
-    ```
-3. 为 your_source_db 数据启用 CDC，该命令需要 sysadmin 服务器角色，应由 DBA 单独操作。
-    ```sql
-    exec [your_source_db].sys.sp_cdc_enable_db
-    ```
-4. 为 CloudCanal 登录账号分配 db_owner 身份，新建任务创建 CDC 表需要该权限。
-    ```sql
-    ALTER ROLE [db_owner] ADD MEMBER [cloudcanal]
-    ```
+授予同步账号 **db_owner** 角色，以便 CloudCanal 创建和切换捕获实例。
 
-### 静态 CDC 模式
-CloudCanal 在静态模式会根据账号是否拥有 **db_owner** 角色，分以下两种情况：
-  ```sql
-  ALTER ROLE [db_owner] ADD MEMBER [cloudcanal]
-  ```
-- 账号已在 db_owner
-  - CloudCanal 会自动执行表级 CDC 的启用，无需手动运行 `sys.sp_cdc_enable_table`。
+```sql
+USE [Sales];
+ALTER ROLE [db_owner] ADD MEMBER [cloudcanal];
+```
 
-- 账号非 db_owner（或备库）
-  - 无法自行启用订阅，该步骤需由 **DBA** 完成。
+### 静态 CDC 模式 {#static-cdc}
 
-  :::info
-  capture_instance 格式要求 db_schema_table_cc_static
-  :::
-  ```sql
-  USE [your_source_db];
-      
-  -- 启用表级 CDC
-  EXEC sys.sp_cdc_enable_table
-  @source_schema       = 'dbo',
-  @source_name         = 'YourTable',
-  @role_name           = NULL,
-  @capture_instance    = 'db_schema_table_cc_static',
-  @supports_net_changes= 0;    
-  ```
-    - 只需对业务 Schema 及 CDC Schema 授予 **SELECT** 权限。
-    ```sql
-    USE [your_source_db];
-    GRANT SELECT ON SCHEMA::<YourSchema> TO [cloudcanal];
-    GRANT SELECT ON SCHEMA::cdc TO [cloudcanal];
-    ```
+连接主库且同步账号已有 **db_owner** 角色时，CloudCanal 可以自动启用表级 CDC。使用只读账号时，由 DBA 在主库上执行以下操作。
 
-- CDC 状态检测权限：
-    ```sql
-    USE msdb;
-    GRANT SELECT ON DATABASE::msdb TO [cloudcanal];  
-    ```
+如果该表已有开启 DDL 同步的动态 CDC 任务，**不要创建静态捕获实例**。动态 CDC 切换实例时会停用同表的其他捕获实例。
+
+填写源表信息，选择 **查询捕获实例**，在主库执行查询。例如，Sales.dbo.Orders 对应的静态[捕获实例](https://learn.microsoft.com/zh-cn/sql/relational-databases/system-stored-procedures/sys-sp-cdc-enable-table-transact-sql)名为 Sales_dbo_Orders_cc_static。
+
+- 未找到同名实例时，选择 **启用静态 CDC**，在主库执行生成的 SQL。
+- 已有同名实例时，选择 **查询捕获列**，确认已包含要同步的列。
+
+<SqlServerCdcGenerator purpose="enable" />
+
+授予同步账号读取权限。以下示例允许读取 dbo 和 cdc 两个模式（Schema）下的所有表。
+
+```sql
+USE [Sales];
+GRANT SELECT ON SCHEMA::[dbo] TO [cloudcanal];
+GRANT SELECT ON SCHEMA::[cdc] TO [cloudcanal];
+```
+
+**cdcAgentCheckEnabled** 默认开启。由 DBA 在主库实例上授予同步账号查询 CDC 作业状态的权限。
+
+```sql
+USE [msdb];
+IF USER_ID(N'cloudcanal') IS NULL
+    CREATE USER [cloudcanal] FOR LOGIN [cloudcanal];
+GRANT SELECT ON OBJECT::[dbo].[sysjobs] TO [cloudcanal];
+GRANT SELECT ON OBJECT::[dbo].[sysjobactivity] TO [cloudcanal];
+```
 
 ## 作为对端
 
-如果已经具有 your_target_db 数据库的 db_owner 身份则无需下列授权操作。
+同步账号已有目标数据库的 **db_owner** 角色时，跳过本节。
 
-1. 切换到 your_target_db 对端数据库，为下一步分配数据库用户做准备。
-    ```sql
-    USE [your_target_db]
-    ```
-2. 为 CloudCanal 登录账号分配同名数据库用户。
-    ```sql
-    CREATE USER [cloudcanal] FOR LOGIN [cloudcanal]
-    ```
-3. 授权结构迁移时在对端创建表结构。
-    ```sql
-    GRANT CREATE TABLE TO [cloudcanal]
-    GRANT ALTER TO [cloudcanal]
-    ```
-4. 授权结构迁移过程中表/列备注信息的设置，以及增量 DDL 同步过程中同步源端表/列更名 DDL。
-    ```sql
-    GRANT EXECUTE TO [cloudcanal]
-    ```
-5. 授予对应的表 **INSERT**、**UPDATE**、**DELETE** 权限。
-    ```sql
-    GRANT INSERT TO [cloudcanal]
-    GRANT UPDATE TO [cloudcanal]
-    GRANT DELETE TO [cloudcanal]
-    ```
+将 your_target_db 和 my_schema 替换为目标数据库名和模式名。涉及多个模式时，分别执行每个模式的授权语句。
 
-### Schema 级授权
-如果已经具有 your_target_db 数据库的 db_owner 身份则无需下列授权操作。
+### 写入数据
 
-**单一 SCHEMA 授权**
-1. 授权在 SCHEMA 下创建表。
-    ```sql
-    GRANT ALTER ON SCHEMA::[my_schema] TO [cloudcanal]
-    GRANT EXECUTE ON SCHEMA::[my_schema] TO [cloudcanal]
-    ```
-2. 授予对应的表 **INSERT**、**UPDATE**、**DELETE** 权限。
-    ```sql
-    GRANT INSERT ON SCHEMA::[my_schema] TO [cloudcanal]
-    GRANT UPDATE ON SCHEMA::[my_schema] TO [cloudcanal]
-    GRANT DELETE ON SCHEMA::[my_schema] TO [cloudcanal]
-    ```
+```sql
+USE [your_target_db];
+IF USER_ID(N'cloudcanal') IS NULL
+    CREATE USER [cloudcanal] FOR LOGIN [cloudcanal];
+GRANT SELECT, INSERT, UPDATE, DELETE ON SCHEMA::[my_schema] TO [cloudcanal];
+```
 
-**整体 SCHEMA 授权**
-1. 授权在 SCHEMA 下创建表。
-    ```sql
-    GRANT ALTER ON SCHEMA::* TO [cloudcanal]
-    GRANT EXECUTE ON SCHEMA::* TO [cloudcanal]
-    ```
-2. 授予对应的表 **INSERT**、**UPDATE**、**DELETE** 权限。
-    ```sql
-    GRANT INSERT ON SCHEMA::* TO [cloudcanal]
-    GRANT UPDATE ON SCHEMA::* TO [cloudcanal]
-    GRANT DELETE ON SCHEMA::* TO [cloudcanal]
-    ```
+### 迁移表结构
 
+需要创建目标表时，额外授予数据库的 **CREATE TABLE** 权限和目标模式的 **ALTER** 权限。
+
+```sql
+USE [your_target_db];
+GRANT CREATE TABLE TO [cloudcanal];
+GRANT ALTER ON SCHEMA::[my_schema] TO [cloudcanal];
+```

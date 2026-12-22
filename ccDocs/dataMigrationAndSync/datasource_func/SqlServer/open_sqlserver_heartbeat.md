@@ -9,25 +9,22 @@ import SqlServerCdcGenerator from '@site/src/components/SqlServerCdcGenerator';
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 
-本文介绍增量数据同步阶段，在源端无任何写入的情况下，如何开启心跳功能，让页面正确显示延迟时间。
+源端长时间没有写入时，任务页面显示的延迟可能持续增加。开启源端心跳后，CloudCanal 会定期生成心跳事件，更新延迟时间。
 
-## 简述
-SQL Server 作为源端的数据同步场景中，如果长时间无变更，会导致页面显示延迟。
+源端心跳默认关闭。开启后，**dbHeartbeatMode** 默认为 **CHECK_POS**。
 
-通过开启心跳功能，**定时生成新的更新事件**，从而使延迟时间显示正常。
+- **CHECK_POS** 无需创建心跳表。从可读备库同步时，使用此模式。
+- **SEND_SQL** 定期更新主库的心跳表，需要写入权限。
 
-目前支持两种心跳模式：
-- **CHECK_POS 模式**：CloudCanal 只定期检查源端数据库，创建新的心跳事件。
-- **SEND_SQL 模式**：CloudCanal 会向源端心跳表定期执行 SQL 语句，从而创建新的更新事件。
+使用 **CHECK_POS** 时，动态 CDC 根据源库时间生成心跳，静态 CDC 使用 Worker 最近一次未读到新变更的时间。保持 Worker 与源库时钟同步，避免延迟显示不准确。
 
 ## 前置条件
 
-<!-- TODO: 需要确定本月版本号 -->
 - CloudCanal 版本 >= 5.3.0.0。
 - 不同模式下，账号所需权限不同：
 
-<Tabs groupId="mode">
-  <TabItem value="CHECK_POS" label="CHECK_POS 模式" default>
+<Tabs groupId="sqlserver-heartbeat-mode">
+  <TabItem value="CHECK_POS" label="CHECK_POS 模式（默认）" default>
    - 源端数据源账号需要具有 **SELECT** 权限。
   </TabItem>
   <TabItem value="SEND_SQL" label="SEND_SQL 模式">
@@ -39,65 +36,49 @@ SQL Server 作为源端的数据同步场景中，如果长时间无变更，会
 
 ## 操作步骤
 
-<Tabs groupId="mode">
-  <TabItem value="CHECK_POS" label="CHECK_POS 模式" default>
-    1. 进入任务详情页，点击 **功能列表** > **修改参数**。
-    2. 选择 **源数据源配置** 页签，修改以下参数值：
-        - 参数 **dbHeartbeatEnable** 设置为 true。
-        - 参数 **dbHeartbeatMode** 设置为 CHECK_POS。
-    3. 在右上角点击 **生效配置**。
+<Tabs groupId="sqlserver-heartbeat-mode">
+  <TabItem value="CHECK_POS" label="CHECK_POS 模式（默认）" default>
+
+1. 进入任务详情页，点击 **功能列表** > **修改参数**。
+2. 选择 **源数据源配置** 页签，按下表设置参数。
+
+   | 参数 | 配置值 | 说明 |
+   | --- | --- | --- |
+   | **dbHeartbeatEnable** | true | 开启源端心跳 |
+   | **dbHeartbeatMode** | CHECK_POS | 默认模式，无需创建心跳表 |
+
+3. 在右上角点击 **生效配置**。
+
   </TabItem>
   <TabItem value="SEND_SQL" label="SEND_SQL 模式">
-   假设 SQL Server 的数据库为 `[cc_test_db]`，心跳表为 `[dbo].[cc_hb_tab]`
 
-1. 在源端 SQL Server 创建心跳表并插入一条数据，例如：
+1. 在主库创建心跳表并插入一条记录。以下示例使用 cc_test_db 数据库中的 dbo.cc_hb_tab 表。
     ```sql
-    -- 假设心跳表为 [dbo].[cc_hb_tab] ，则执行以下语句
+    USE [cc_test_db];
     CREATE TABLE [dbo].[cc_hb_tab] (
         [gmt_modified] datetime NULL
     );
 
     INSERT INTO [dbo].[cc_hb_tab] ([gmt_modified]) VALUES (CURRENT_TIMESTAMP);
     ```
-2. 在任务详情页的 **功能列表** > **修改参数** > **源数据源配置** 页签中查看 **dataCaptureMode** 参数值，检查源端心跳表的 CDC 表模式：
-    - 参数值为 **CDC_DYNAMIC**：动态 CDC 模式
-    - 参数值为 **CDC_STATIC**：静态 CDC 模式
-    :::info
-    CloudCanal 支持对心跳表自动启用 CDC。请确保连接到源端数据库的账号具有 **db_owner** 角色，并且 **源数据源配置** 中 **dbHearBeatCdcAutoInit** 参数值为 **true**。否则请继续执行本小节后续步骤。
-    :::
+2. 在任务详情页，点击 **功能列表** > **修改参数** > **源数据源配置**，查看 **dataCaptureMode**。
+   - CDC_DYNAMIC 对应 **动态 CDC**。同步账号具有 **db_owner** 角色且 **dbHeartBeatCdcAutoInit** 为 true 时，跳过第 3 步。
+   - CDC_STATIC 对应 **静态 CDC**。任务按业务表扫描进度生成心跳，无需手动启用心跳表 CDC，跳到第 4 步。
+3. 填写心跳表信息，将 **CDC 模式** 设为 **动态 CDC**，在主库执行生成的 SQL。
 
-3. 为心跳表创建对应的 CDC 表，或者使用本页底部的 **[交互式编辑 SQL Server CDC SQL 语句](#交互式编辑-sql-server-cdc-sql-语句)** 生成器，生成对应的 SQL 语句，用于 CloudCanal 捕获更新事件：
-   - 如果源端 CDC 表模式为 **动态 CDC 模式**，则执行以下语句：
-    ```sql
-    -- 假设数据库为 [cc_test_db]，心跳表为 [dbo].[cc_hb_tab] ，则执行以下语句
-    EXEC [cc_test_db].sys.sp_cdc_enable_table
-        @source_schema = N'dbo',
-        @source_name = N'cc_hb_tab',
-        @role_name = NULL,
-        @capture_instance = N'dbo_cc_hb_tab_0',
-        @supports_net_changes = 0
-    ```
-   - 如果源端 CDC 表模式为 **静态 CDC 模式**，则执行以下语句：
-    ```sql
-    -- 假设数据库为 [cc_test_db]，心跳表为 [dbo].[cc_hb_tab] ，则执行以下语句
-    EXEC [cc_test_db].sys.sp_cdc_enable_table
-        @source_schema = N'dbo',
-        @source_name = N'cc_hb_tab',
-        @role_name = NULL,
-        @capture_instance = N'cc_test_db_dbo_cc_hb_tab_cc_static',
-        @supports_net_changes = 0
-    ```
+   <SqlServerCdcGenerator purpose="heartbeat" />
+
 4. 进入任务详情页，点击 **功能列表** > **修改参数**。
-5. 选择 **源数据源配置** 页签，修改以下参数值：
-     - 参数 **dbHeartbeatEnable** 设置为 true。
-     - 参数 **dbHeartbeatMode** 设置为 SEND_SQL。
-     - 参数 **dbHeartbeatTable** 设置为心跳表路径，例如 **[dbo].[cc_hb_tab]**。
-     - 参数 **dbHeartbeatIntervalSec** 设置心跳表更新间隔为 5 到 60 之间的整数。
+5. 选择 **源数据源配置** 页签，按下表设置参数。
+
+   | 参数 | 配置值 | 说明 |
+   | --- | --- | --- |
+   | **dbHeartbeatEnable** | true | 开启源端心跳 |
+   | **dbHeartbeatMode** | SEND_SQL | 定期更新源端心跳表 |
+   | **dbHeartbeatTable** | [dbo].[cc_hb_tab] | 填写实际的心跳表路径，格式为 [模式名].[表名] |
+   | **dbHeartbeatIntervalSec** | 30 | 心跳表更新间隔，单位为秒。默认 30，取值为 3 到 600 的整数 |
+
 6. 在右上角点击 **生效配置**。
-
-## 交互式编辑 SQL Server CDC SQL 语句
-
-<SqlServerCdcGenerator />
   </TabItem>
 </Tabs>
 
