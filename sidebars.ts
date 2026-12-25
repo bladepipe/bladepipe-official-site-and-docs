@@ -257,6 +257,13 @@ const sidebars: SidebarsConfig = {
             },
             {
               "type": "category",
+              "label": "OceanBase for Oracle",
+              "items": [
+                "dataMigrationAndSync/datasource_func/ObForOracle/prepare_for_obo_4x"
+              ]
+            },
+            {
+              "type": "category",
               "label": "PostgreSQL",
               "items": [
                 "dataMigrationAndSync/datasource_func/PostgreSQL/privs_for_pg",

@@ -262,7 +262,8 @@ const sidebars: SidebarsConfig = {
               "type": "category",
               "label": "OceanBase for Oracle",
               "items": [
-                "dataMigrationAndSync/datasource_func/ObForOracle/privs_for_obo"
+                "dataMigrationAndSync/datasource_func/ObForOracle/privs_for_obo",
+                "dataMigrationAndSync/datasource_func/ObForOracle/prepare_for_obo_4x"
               ]
             },
             {
