@@ -86,14 +86,14 @@ Such a cycle runs continuously, providing a robust and reliable stream of change
 ## How to Enable SQL Server CDC?
 ### Prerequisites
 + SQL Server edition should be Enterprise Edition (2008 and later) or Standard Edition (SQL Server 2016 SP1 and later).
-+ Have `sysadmin` or `db_owner` privileges.
++ On SQL Server, [enabling CDC for a database](/docs/dataMigrationAndSync/datasource_func/SqlServer/privs_for_sqlserver/) requires `sysadmin`; enabling a table requires `db_owner`. Azure SQL Database has different prerequisites.
 + The SQL Agent service is running.
 
 ### **Step 1: Enable CDC on the Database**
 Run the following statement to enable CDC of a certain database. 
 
 ```sql
-sys.sp_cdc_enable_db;
+EXEC sys.sp_cdc_enable_db;
 GO
 ```
 
@@ -106,9 +106,11 @@ Let's say you want to track changes on a table named `dbo.Products`.
 EXEC sys.sp_cdc_enable_table
     @source_schema = 'dbo',
     @source_name   = 'Products',
-    @role_name     = 'cdc_readers'; -- This creates a database role to control access. If it sets to NULL, the change data can be accessed by any user.
+    @role_name     = 'cdc_readers'; -- Gating role for CDC readers. NULL removes this role check, but SELECT permission on captured columns is still required.
 GO
 ```
+
+After enabling CDC, confirm both database and table flags using the queries in the FAQ. For readers outside `db_owner`, grant access to the captured columns and membership in the gating role. See Microsoft's [database enablement permissions](https://learn.microsoft.com/en-us/sql/relational-databases/system-stored-procedures/sys-sp-cdc-enable-db-transact-sql) and [table enablement and reader permissions](https://learn.microsoft.com/en-us/sql/relational-databases/system-stored-procedures/sys-sp-cdc-enable-table-transact-sql).
 
 ## When Native SQL Server CDC Is Not Enough
 
@@ -131,9 +133,9 @@ Because native CDC is useful, but incomplete.
 While native CDC is effective, it is not a "set it and forget it" solution. Companies often run into the following challenges, especially as their systems scale.
 
 + **Handling Schema Changes**   
-This is arguably the biggest limitation. Native CDC doesn't catch DDL changes. If you add, remove, or modify a column, you have to manually capture the changes and handle the order of DDL and DML. This process is disruptive, and can lead to data loss or long downtime. 
+This is arguably the biggest limitation. CDC records DDL history, but consumers must still manage capture-instance schemas and downstream changes. Adding a source column does not automatically add it to an existing capture instance. Plan and test schema transitions for your SQL Server version.
 
-+ **Initial Full Data Loa**   
++ **Initial Full Data Load**
 Native CDC only captures changes after it's enabled. It does not provide a mechanism for the initial load of the source data to the target. It has to be handled as a separate, manual process, and you have to carefully connect it with the start of CDC to avoid data gaps or duplicates.
 
 + **No Built-in Transformations**   
@@ -143,16 +145,16 @@ Native CDC delivers the raw change data exactly as it was recorded. If you need 
 Native CDC relies on SQL Agent jobs. All monitoring, management and troubleshooting requires specialized DBA skills. There is no central, user-friendly dashboard to see the health of all your data pipelines at a glance.
 
 ### How Third-party Tools Address the Gaps
-Many third-party CDC platforms are specifically designed to overcome the limitations of the native solution. Taking [BladePipe](https://www.bladepipe.com/) as an example, it provides a managed, end-to-end data integration experience.
+Many third-party CDC platforms are specifically designed to overcome the limitations of the native solution. Taking [BladePipe](/connector/sql-server/) as an example, it provides a managed, end-to-end data integration experience.
 
 + **Automated Schema Evolution**   
-BladePipe can automatically detect schema changes on the source table and propagate them to the target system without interrupting the data pipeline. No manual intervention or downtime is required.
+BladePipe supports DDL synchronization for supported source and target combinations. Check the operation and data-type support for your route, and test schema changes before applying them to production.
 
 + **Integrated Initial Load**    
-A "snapshot" mechanism is integrated into BladePipe. When you create a new pipeline, it will first perform a full, consistent copy of the source data and then seamlessly transit to streaming live changes, ensuring no data is missed or duplicated.
+A "snapshot" mechanism is integrated into BladePipe. When you create a new pipeline, it will first perform a [full, consistent copy of the source data](/docs/operation/job_manage/create_job/create_full_incre_task/) and then seamlessly transit to streaming live changes, with the handoff managed by the DataJob. Validate the initial load and test recovery before relying on the pipeline in production.
 
 + **In-Flight Transformations & Filtering**   
-BladePipe allows you to build transformations directly into the data pipeline. You can select specific columns, filter out rows based on conditions, [mask sensitive data](https://www.bladepipe.com/blog/data_insights/data_masking/), or even perform [light data type conversions](https://www.bladepipe.com/docs/operation/job_manage/job_op/data_transform/) before the data ever leaves your source environment.
+BladePipe allows you to build transformations directly into the data pipeline. You can select specific columns, filter out rows based on conditions, [mask sensitive data](https://www.bladepipe.com/blog/data_insights/data_masking/), or even perform [light data type conversions](https://www.bladepipe.com/docs/operation/job_manage/job_op/data_transform/) during pipeline processing. Where that processing runs depends on the deployment mode.
 
 + **Unified UI & Centralized Monitoring**   
 In BladePipe, you get an intuitive, visual web interface. You can create, manage, and monitor all your data pipelines from a central dashboard, with built-in alerting for failures or latency spikes, making the process accessible to non-DBAs.
@@ -166,6 +168,8 @@ In practice, a production SQL Server CDC pipeline usually needs more than simply
 3. Preserve ordering and offsets
 4. Handle schema changes without breaking downstream systems
 5. Monitor lag, failures, and data consistency continuously
+
+For native CDC consumers, persist the last successfully applied LSN. Query functions use inclusive bounds, so start the next interval with `sys.fn_cdc_increment_lsn` of the previous upper bound. Check the capture instance minimum LSN before resuming. If cleanup has removed required changes, reconcile or reload the affected data instead of silently skipping the gap. See Microsoft's [CDC query interval and LSN guidance](https://learn.microsoft.com/en-us/sql/relational-databases/track-changes/work-with-change-data-sql-server).
 
 If your use case includes warehouse loading, search sync, analytics freshness, or application-facing replication, compare the broader [CDC tool shortlist](top_cdc_tool.md) before deciding whether native CDC alone is enough.
 

@@ -15,7 +15,7 @@ If you have not settled on PostgreSQL yet, compare [Oracle database alternatives
 
 **The best Oracle to PostgreSQL migration tool depends on whether you care most about low downtime, open-source control, Oracle-native replication, or enterprise governance**. For most live production migrations, tools that support **initial load + ongoing CDC + validation** are usually safer than export/import-only approaches.
 
-If you only want the shortlist first, start with this table:
+For a quick comparison of Oracle to PostgreSQL migration tools, start with this table:
 
 | Tool | Best fit | Schema conversion | Low-downtime CDC | Ops burden |
 | :--- | :--- | :--- | :--- | :--- |
@@ -46,7 +46,7 @@ The most common project risks are:
 
 That is why the right shortlist for this scenario is not the same as the shortlist for generic ETL or generic replication.
 
-## How We Evaluated Oracle to PostgreSQL Migration Tools
+## How to Evaluate Oracle to PostgreSQL Migration Tools
 
 For this specific scenario, the most useful evaluation criteria are:
 
@@ -82,7 +82,7 @@ Below is the shortlist most teams should actually compare for Oracle-to-PostgreS
 
 Why it fits this scenario well:
 
-- Supports Oracle as a source and PostgreSQL as a target in one managed pipeline
+- Supports [Oracle as a source](/connector/oracle/) and [PostgreSQL as a target](/connector/postgresql/) in one managed pipeline
 - Handles **initial load plus ongoing CDC** so teams can validate before cutover
 - Supports schema migration and ongoing synchronization in the same workflow
 - Includes [data verification and correction](data_verification.md), which matters in heterogeneous migrations
@@ -103,9 +103,9 @@ Best fit:
 
 ### 2. Ora2Pg
 
-**Best for:** Open-source Oracle-to-PostgreSQL schema conversion and smaller migrations
+**Best for:** Open-source Oracle-to-PostgreSQL assessment, schema conversion, and data export
 
-**Ora2Pg** is one of the most well-known open-source tools specifically built for Oracle-to-PostgreSQL migration. That specificity is exactly why it belongs on this list.
+[**Ora2Pg**](https://ora2pg.darold.net/docs) is an open-source tool specifically built for Oracle-to-PostgreSQL migration. That specificity is exactly why it belongs on this list.
 
 Its biggest strength is not live CDC orchestration. It is **Oracle-aware export and conversion**, including schema extraction, object conversion, and SQL generation aimed at PostgreSQL compatibility.
 
@@ -171,7 +171,7 @@ Why teams consider it:
 Tradeoffs:
 
 - It is a broader managed migration service, not a purpose-built Oracle-to-PostgreSQL specialist
-- Schema conversion and deeper migration logic often need extra planning or adjacent tooling
+- Use [DMS Schema Conversion](https://docs.aws.amazon.com/dms/latest/sbs/schema-conversion-oracle-postgresql.html) or AWS SCT to assess and convert schema/code objects, then use DMS tasks for full load and CDC
 - Teams may still want stronger validation and operational visibility than DMS gives by default
 
 Best fit:
@@ -345,15 +345,15 @@ If a tool does only one of those well, it may still leave the riskiest part of t
 
 **What is the best Oracle to PostgreSQL migration tool?**
 
-The best tool depends on your scenario: BladePipe for easy live migration with validation, AWS DMS if you're AWS-heavy, GoldenGate for complex Oracle enterprises with deep pockets, and Ora2Pg for offline schema conversion on a budget.
+The best tool depends on your scenario: BladePipe for easy live migration with validation, AWS DMS if you're AWS-heavy, GoldenGate for Oracle-centric enterprises with established replication expertise, and Ora2Pg for offline schema conversion on a budget.
 
 **Is Ora2Pg enough for Oracle to PostgreSQL migration?**
 
-Yes, if the migration is **small to medium**, can be done in a maintenance window, and your team is comfortable reviewing generated SQL. No, if you need **continuous sync, very short downtime, or built-in validation**.
+Ora2Pg can cover schema conversion and data export when the load fits your maintenance window and your team can review generated SQL. For **continuous sync and a short cutover**, pair the conversion work with a CDC delivery and validation workflow.
 
 **Can I migrate Oracle to PostgreSQL with near-zero downtime?**
 
-Yes, but usually only with a **full load + CDC** pattern. The normal flow is: create target, load historical data, keep PostgreSQL synced, validate, then cut over when lag is near zero.
+Yes, but usually only with a **full load + CDC** pattern. The normal flow is to coordinate the initial load with CDC, validate PostgreSQL after catch-up, then pause source writes and apply the final changes before switching traffic.
 
 **Do I need CDC for Oracle to PostgreSQL migration?**
 
@@ -365,7 +365,7 @@ Usually not copying rows. The hardest part is combining **schema conversion, sho
 
 **Which Oracle to PostgreSQL migration tool is best for small teams?**
 
-Choose Ora2Pg if you're on a budget and can tolerate downtime, BladePipe if you need zero-downtime live migration with minimal ops, and AWS DMS if your entire stack is already in AWS.
+Choose Ora2Pg if you're on a budget and can tolerate downtime, BladePipe if you need low-downtime live migration with visual job management, and AWS DMS if your entire stack is already in AWS.
 
 ## Final Thoughts
 
@@ -373,4 +373,4 @@ The best Oracle to PostgreSQL migration tools are not the same as the best gener
 
 This is a narrower, harder, and more business-critical scenario. Oracle-specific complexity, PostgreSQL compatibility, and cutover risk matter more than broad connector counts or generic ETL marketing.
 
-If your project is small and engineering-led, **Ora2Pg** may be the right place to start. If your migration is live, revenue-sensitive, or downtime-constrained, platforms like **BladePipe** built around **full load + CDC + validation** are usually the safer path.
+If your project prioritizes assessment, schema conversion, and script-based data export, **Ora2Pg** may be the right place to start. If your migration is live, revenue-sensitive, or downtime-constrained, platforms like **BladePipe** built around **full load + CDC + validation** are usually the safer path.
