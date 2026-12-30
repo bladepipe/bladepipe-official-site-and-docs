@@ -13,6 +13,7 @@ import { SQLServer } from "./sqlserver";
 import { Tunnel } from "./tunnul";
 import { Iceberg } from "./iceberg";
 import { Kudu } from "./kudu";
+import { Snowflake } from "./snowflake";
 
 export default {
     Oracle,
@@ -33,6 +34,7 @@ export default {
     Tunnel,
     Iceberg,
     Kudu,
+    Snowflake,
     GaussDB,
     'Aurora for MySQL': AuroraForMySQL,
     'AnalyticDb for Pg': AnalyticDbForPg,

@@ -53,6 +53,7 @@ description: CloudCanal 支持的数据源版本支持
 | SshFile               | ~              |
 | Google Drive          | ~            |
 | Spanner               | Latest        |
+| Snowflake             | 云托管服务    |
 | RagApi                | ~          |
 | OpenAI                | ~          |
 | DashScope             | ~           |

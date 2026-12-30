@@ -11,6 +11,7 @@ import { RocketMQ } from "./rocketmq";
 import { RabbitMQ } from "./rabbitmq";
 import { Iceberg } from "./iceberg";
 import { Kudu } from "./kudu";
+import { Snowflake } from "./snowflake";
 
 export default {
     MySQL,
@@ -34,5 +35,6 @@ export default {
     RabbitMQ,
     Iceberg,
     Kudu,
+    Snowflake,
     RagApi,
 }

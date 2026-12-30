@@ -33,6 +33,7 @@ import { Vastbase } from "./vastbase";
 import { Kudu } from "./kudu";
 import { Lindorm } from "./lindorm";
 import { Redshift } from "./redshift";
+import { Snowflake } from "./snowflake";
 import { Lake } from "./lake";
 import { RocketMQ } from "./rocketmq";
 import { RabbitMQ } from "./rabbitmq";
@@ -82,6 +83,7 @@ export const TargetInfo = {
     Kudu,
     Lindorm,
     Redshift,
+    Snowflake,
     'PolarDB for PostgreSQL': PostgreSQL,
     'DocumentDB': MongoDB,
     'MongoDB Atlas': MongoDB,

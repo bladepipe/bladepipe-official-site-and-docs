@@ -318,6 +318,13 @@ const sidebars: SidebarsConfig = {
             },
             {
               "type": "category",
+              "label": "Snowflake",
+              "items": [
+                "dataMigrationAndSync/datasource_func/Snowflake/privs_for_snowflake"
+              ]
+            },
+            {
+              "type": "category",
               "label": "Kafka",
               "items": [
                 "dataMigrationAndSync/datasource_func/Kafka/privs_for_kafka",

@@ -4,7 +4,7 @@ title: OceanBase for Oracle 4.x 增量同步准备
 description: CloudCanal 针对 OceanBase for Oracle 4.x 提供原生直连 CDC 增量同步，无需部署 OBLogProxy。本文介绍同步前的准备动作。
 ---
 
-CloudCanal 针对 OceanBase for Oracle 4.x 提供**原生直连 CDC** 增量同步能力，Worker 直接通过 OBServer RPC 端口（默认 `2882`）拉取 PALF 日志，**无需额外部署 OBLogProxy / libobcdc**。本文介绍数据同步前的准备工作。
+CloudCanal 针对 OceanBase for Oracle 4.x 提供**原生直连 CDC** 增量同步能力，**无需额外部署 OBLogProxy / libobcdc**。本文介绍数据同步前的准备工作。
 
 ## 注意事项与限制
 
@@ -27,22 +27,7 @@ CloudCanal 针对 OceanBase for Oracle 4.x 提供**原生直连 CDC** 增量同�
    10.0.0.11:2882=192.168.1.11:12882;10.0.0.12:2882=192.168.1.12:12882;10.0.0.13:2882=192.168.1.13:12882
    ```
 
-## 准备动作 2 - 确认日志数据字典基线可用
-
-OceanBase 4.x 原生直连 CDC 启动时依赖持久化在系统日志流（`SYS_LS`）中的数据字典基线，用于精确还原启动位点（SCN）时刻的表结构与日志流成员。
-
-1. 登录目标 Oracle 租户，查询最近的日志字典快照记录：
-   ```sql
-   SELECT SNAPSHOT_SCN, REPORT_TIME, START_LSN, END_LSN
-   FROM SYS.DBA_OB_DATA_DICTIONARY_IN_LOG
-   ORDER BY SNAPSHOT_SCN DESC FETCH FIRST 5 ROWS ONLY;
-   ```
-2. 确认至少存在一条早于任务启动时间且对应 PALF 日志尚未被回收的字典记录。
-   :::tip
-   若租户刚刚创建尚未生成首次日志字典快照，请等待 OceanBase 完成首次字典持久化后再启动增量任务；同时请确保 PALF 日志保留空间充足，避免早于启动位点的字典或事务日志被提前回收。
-   :::
-
-## 准备动作 3 - 创建账号与授权
+## 准备动作 2 - 创建账号与授权
 
 使用目标 Oracle 租户下的 `SYS` 账号执行以下授权语句（请替换 `<your_account>` 和 `<your_password>`）。
 
@@ -75,7 +60,7 @@ GRANT SELECT ON SYS.ALL_VIRTUAL_TENANT_TIME_ZONE_TRANSITION_TYPE_REAL_AGENT TO <
 GRANT SELECT ON SYS.DBA_OB_TABLE_LOCATIONS TO <your_account>;
 ```
 
-## 准备动作 4 - 控制台数据源与任务配置注意点
+## 准备动作 3 - 控制台数据源与任务配置注意点
 
 1. **连接串参数**：
    - **租户名（`tenant`）**：填写目标 Oracle 租户名（与 `SYS.DBA_OB_TENANTS.TENANT_NAME` 一致）。

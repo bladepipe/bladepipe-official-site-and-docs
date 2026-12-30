@@ -29,6 +29,7 @@ import { DynamoDB } from "./dynamodb";
 import { Kudu } from "./kudu";
 import { Lindorm } from "./lindorm";
 import { Redshift } from "./redshift";
+import { Snowflake } from "./snowflake";
 import { Lake } from "./lake";
 import { Paimon } from "./paimon";
 import { RocketMQ } from "./rocketmq";
@@ -75,6 +76,7 @@ export const TargetInfo = {
     Kudu,
     Lindorm,
     Redshift,
+    Snowflake,
     Paimon,
     'PolarDB for PostgreSQL': PostgreSQL,
     'DocumentDB': MongoDB,
