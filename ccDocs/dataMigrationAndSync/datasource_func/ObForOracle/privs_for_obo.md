@@ -41,7 +41,7 @@ description: CloudCanal 在做 OceanBase for Oracle 源端或对端的数据迁�
 
 ### 增量同步
 
-- **OceanBase for Oracle 4.x（原生直连 CDC）**：需要系统字典与拓扑视图查询权限（推荐使用 `GRANT SELECT ANY DICTIONARY`），详细授权与准备工作参见 [OceanBase for Oracle 4.x 增量同步准备](prepare_for_obo_4x.md)。
+- **OceanBase for Oracle 4.x（原生直连 CDC）**：详细授权与准备工作参见 [OceanBase for Oracle 4.x 增量同步准备](prepare_for_obo_4x.md)。
 - **OceanBase for Oracle 3.x（LogProxy 模式）**：需具备 OBLogProxy 连接所需的账号权限。
 
 ## 作为对端
