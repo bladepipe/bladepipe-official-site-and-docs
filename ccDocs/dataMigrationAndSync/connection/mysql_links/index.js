@@ -27,6 +27,7 @@ import { Dameng } from "./dameng";
 import { Kudu } from "./kudu.js";
 import { DataLakeFormation, DeltaLake, Hudi } from "./lake";
 import { Redshift } from "./redshift";
+import { Snowflake } from "./snowflake";
 import { Lindorm } from "./lindorm";
 import { AmazonMSK } from "./amazonmsk";
 import { DynamoDB } from "./dynamodb";
@@ -80,6 +81,7 @@ export default {
     DeltaLake,
     Hudi,
     Redshift,
+    Snowflake,
     Lindorm,
     'Amazon MSK': AmazonMSK
 }

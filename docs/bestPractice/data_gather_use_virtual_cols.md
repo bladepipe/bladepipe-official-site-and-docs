@@ -40,7 +40,7 @@ When aggregating data from multiple sources into a single table, conflicts often
 
 To address this issue, BladePipe allows to set a virtual column as the **target primary key**. By setting **SourceInstanceID_SCHEMA_Table_PrimaryKey** or another virtual column as the target primary key, we can maintain the primary key or unique key constraint.
 
-This is applicable to specific tables. [Batch setting](../operation/job_manage/create_job/create_full_incre_task.md#select-columns) works. 
+This is applicable to specific tables. [Batch setting](../operation/job_manage/create_job/create_full_incre_task.md#step-4-map-and-process-columns) works.
 
 ### Concatenating Metadata as Target Table Names
 

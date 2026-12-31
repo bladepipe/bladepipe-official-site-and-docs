@@ -2,11 +2,15 @@ export const ObForOracle = {
     prepare: [
         {
             key: '账号权限',
-            desc: '具备 SYS 租户下所有表权限, 迁移同步库表 SELECT 权限'
+            desc: '文档：[OceanBase for Oracle 需要的权限](../../datasource_func/ObForOracle/privs_for_obo)'
+        },
+        {
+            key: '增量同步准备',
+            desc: '文档：[OceanBase for Oracle 4.x 增量同步准备](../../datasource_func/ObForOracle/prepare_for_obo_4x)'
         },
         {
             key: '网络准备',
-            desc: '迁移同步节点（sidecar）可连接 OceanBase server 交互端口（如 2881），LogProxy 交互端口(如有，如 2983)'
+            desc: '迁移同步节点（sidecar）可连接 OceanBase SQL 端口（如 2881 / 2883）；4.x 直连 CDC 需连通各 OBServer RPC 端口（默认 2882，无需 LogProxy）；3.x LogProxy 模式需连通 LogProxy 端口（如 2983）'
         }
     ],
     params: [
@@ -53,12 +57,20 @@ export const ObForOracle = {
         {
             key: 'workingMode',
             desc: 'LogProxy 依赖的 libobcdc 参数，默认值为 <b>storage</b>'
+        },
+        {
+            key: 'cdcRpcEndpointMapping',
+            desc: '4.x 直连 CDC 模式下 OBServer 内部 RPC 地址到可达地址的映射，格式为 <b>内网IP:2882=可达IP:端口</b>，多个以分号分隔（NAT/容器场景按需配置）'
         }
     ],
     examples: [],
     master_function: [
         {
-            key: '基于 CDC 模式的增量同步',
+            key: '基于原生直连 CDC 模式的增量同步（4.x）',
+            desc: 'OceanBase for Oracle 4.x 原生直连 OBServer RPC（2882）解析 PALF 日志，无需部署 OBLogProxy，支持多节点高可用切主、动态 LS 增删与 Tablet Transfer'
+        },
+        {
+            key: '基于 LogProxy 模式的增量同步（3.x）',
             desc: '支持基于 [OceanBase LogProxy](https://github.com/oceanbase/oblogproxy) 进行增量数据同步'
         }
     ]

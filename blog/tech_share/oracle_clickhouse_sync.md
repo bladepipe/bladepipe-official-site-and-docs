@@ -112,7 +112,7 @@ When writing data, BladePipe maintains version information for each table:
 
 - Version Increment: Each time new data is written, BladePipe increments the version number based on the previously retrieved maximum version number, ensuring each write operation has a unique and incrementing version number.
 
-To ensure data accuracy in queries, add the **final** keyword to filter out the rows that are not deleted :
+For this version and deletion-marker configuration, use `FINAL` to apply replacement and deletion semantics at query time. It does not force a physical background merge. See the [ClickHouse ReplacingMergeTree documentation](https://clickhouse.com/docs/engines/table-engines/mergetree-family/replacingmergetree).
 
 ```sql
 SELECT `id`, `gmt_create`, `worker_id`, `cpu_stat`, `mem_stat`, `disk_stat`
@@ -130,6 +130,8 @@ You can use BladePipe in three ways:
 3. **On-premise (Local Deployment)** – Free community edition. Click **Try Community Free** on the homepage for one-click deployment. See [Quick Start (On-premise)](https://www.bladepipe.com/docs/quick/quick_start/).
 
 ### Step 2: Add DataSources
+
+Before creating an incremental job, complete the [Oracle LogMiner preparation](/docs/dataMigrationAndSync/datasource_func/Oracle/prepare_for_oracle_logminer/) for that capture mode, including archive logging and supplemental logging, and configure the [Oracle account privileges](/docs/dataMigrationAndSync/datasource_func/Oracle/privs_for_oracle/). Retain source logs long enough to cover the initial load and expected outages.
 
 1. Log in to BladePipe:
    - **SaaS / BYOC**: Log in to the [BladePipe Cloud](https://cloud.bladepipe.com).
@@ -170,12 +172,14 @@ You can use BladePipe in three ways:
 
 ### Step 4: Verify the Data
 
-1. Stop data write in the Source database and wait for ClickHouse to merge data.
+1. For a controlled comparison, pause source writes during an agreed validation window and wait for the incremental DataTask to catch up. Check task errors and lag before comparing the same tables and columns.
    :::info
-   It's hard to know when ClickHouse merges data automatically, so you can manually trigger a merging by running the `optimize table xxx final` command. Note that there is a chance that this manual merging may not always succeed.
+   Background merges are asynchronous. Query with `FINAL` when validating the logical current state. `OPTIMIZE TABLE ... FINAL` can be resource-intensive and is not a routine prerequisite for verification.
 
-   Alternatively, you can run the `create view xxx_v as select * from xxx final` command to create a view and perform queries on the view to ensure the data is fully merged.
+   Alternatively, you can run the `create view xxx_v as select * from xxx final` command to create a view and perform queries on the view to expose query-time replacement semantics. Creating this view does not physically merge the underlying table.
    :::
+
+Before accepting the result, test an insert, update, and delete for a known key and check that `FINAL` returns the expected state. Compare key sets and representative values as well as row counts. Confirm the verification job uses the intended logical target representation.
 
 2. [Create a Verification DataJob](https://www.bladepipe.com/docs/operation/job_manage/create_job/create_period_verification_correction_job/). Once the Verification DataJob is completed, review the results to confirm that the data in ClickHouse is the same as that in Oracle.
    

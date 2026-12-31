@@ -48,6 +48,7 @@ description: BladePipe supports 60+ connectors, like MySQL, PostgreSQL, SQL Serv
 | S3File                | ~                                                                                                  |
 | SshFile               | ~                                                                                                  |
 | Spanner               | Latest                                                                                             |
+| Snowflake             | Managed cloud service                                                                              |
 | RagApi                | ~                                                                                                  |
 | OpenAI                | ~                                                                                                  |
 | DashScope             | ~                                                                                                  |

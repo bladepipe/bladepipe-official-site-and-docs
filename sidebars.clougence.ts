@@ -262,7 +262,8 @@ const sidebars: SidebarsConfig = {
               "type": "category",
               "label": "OceanBase for Oracle",
               "items": [
-                "dataMigrationAndSync/datasource_func/ObForOracle/privs_for_obo"
+                "dataMigrationAndSync/datasource_func/ObForOracle/privs_for_obo",
+                "dataMigrationAndSync/datasource_func/ObForOracle/prepare_for_obo_4x"
               ]
             },
             {
@@ -313,6 +314,13 @@ const sidebars: SidebarsConfig = {
               "label": "Redshift",
               "items": [
                 "dataMigrationAndSync/datasource_func/Redshift/privs_for_redshift"
+              ]
+            },
+            {
+              "type": "category",
+              "label": "Snowflake",
+              "items": [
+                "dataMigrationAndSync/datasource_func/Snowflake/privs_for_snowflake"
               ]
             },
             {
@@ -737,6 +745,7 @@ const sidebars: SidebarsConfig = {
       "type": "category",
       "label": "版本说明",
       "items": [
+        "releaseNote/rn-cloudcanal-6-8-0-0",
         "releaseNote/rn-cloudcanal-6-7-0-0",
         "releaseNote/rn-cloudcanal-6-6-0-0",
         "releaseNote/rn-cloudcanal-6-5-0-0",

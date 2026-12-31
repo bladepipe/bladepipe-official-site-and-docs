@@ -10,23 +10,23 @@ import './datasourceLink.css';
  * 需要增加对端的数据源，在DATA_SOURCE_COLUMN_LIST这个数组中添加
  * 需要增加源端的列，在DATA_SOURCE_LINK多增加一个key，并在key对应的value中添加该数据源支持的对端数据源
  */
-const DATA_SOURCE_COLUMN_LIST = ["MySQL/MariaDB/AuroraMySQL", "Oracle", "PostgreSQL", "AuroraPostgreSQL", "Greenplum", "SQL Server", "Db2", "Kafka", "RocketMQ", "RabbitMQ", "AutoMQ", "PolarDB-MySQL", "PolarDB PostgreSQL", "Tunnel", "MongoDB", "DocumentDB", "MongoDB Atlas", "OceanBase", "OceanBase for Oracle", "TiDB", "PolarDB-X", "Redis", "ElastiCache", "Hana", "StarRocks", "ClickHouse", "Doris", "SelectDB", "Elasticsearch", "ADB for MySQL", "ADB for PostgreSQL", "Amazon MSK", "DynamoDB", "openGauss", "GaussDB", "Hive", "Kudu", "Iceberg", "Apache Paimon", "Delta Lake", "DLF", "达梦", "Redshift", "Pulsar", "GreptimeDB", "DuckDB", "RagApi"]
+const DATA_SOURCE_COLUMN_LIST = ["MySQL/MariaDB/AuroraMySQL", "Oracle", "PostgreSQL", "AuroraPostgreSQL", "Greenplum", "SQL Server", "Db2", "Kafka", "RocketMQ", "RabbitMQ", "AutoMQ", "PolarDB-MySQL", "PolarDB PostgreSQL", "Tunnel", "MongoDB", "DocumentDB", "MongoDB Atlas", "OceanBase", "OceanBase for Oracle", "TiDB", "PolarDB-X", "Redis", "ElastiCache", "Hana", "StarRocks", "ClickHouse", "Doris", "SelectDB", "Elasticsearch", "ADB for MySQL", "ADB for PostgreSQL", "Amazon MSK", "DynamoDB", "openGauss", "GaussDB", "Hive", "Kudu", "Iceberg", "Apache Paimon", "Delta Lake", "DLF", "达梦", "Redshift", "Snowflake", "Pulsar", "GreptimeDB", "DuckDB", "RagApi"]
 const DATA_SOURCE_LINK = {
   "MySQL/MariaDB/AuroraMySQL": [
     "MySQL/MariaDB/AuroraMySQL", "Oracle", "PostgreSQL", "AuroraPostgreSQL", "Greenplum", "SQL Server", "Db2", "Kafka", "RocketMQ", "RabbitMQ", "AutoMQ", "PolarDB-MySQL", "PolarDB PostgreSQL", "Tunnel", "MongoDB", "DocumentDB", "OceanBase", "OceanBase for Oracle", "TiDB", "PolarDB-X", "Redis", 
-    "Hana", "StarRocks", "ClickHouse", "Doris", "SelectDB", "Elasticsearch", "ADB for MySQL", "ADB for PostgreSQL", "openGauss", "GaussDB", "Hive", "Kudu", "Iceberg", "达梦", "Redshift", "Pulsar", "GreptimeDB", "DuckDB", "Apache Paimon", "DLF", "Delta Lake", "Amazon MSK", "DynamoDB"
+    "Hana", "StarRocks", "ClickHouse", "Doris", "SelectDB", "Elasticsearch", "ADB for MySQL", "ADB for PostgreSQL", "openGauss", "GaussDB", "Hive", "Kudu", "Iceberg", "达梦", "Redshift", "Snowflake", "Pulsar", "GreptimeDB", "DuckDB", "Apache Paimon", "DLF", "Delta Lake", "Amazon MSK", "DynamoDB"
   ],
   "Oracle": [
     "MySQL/MariaDB/AuroraMySQL", "Oracle", "PostgreSQL", "AuroraPostgreSQL", "Greenplum", "SQL Server", "Kafka", "Tunnel", "Iceberg", 
-    "ClickHouse", "StarRocks", "Doris", "SelectDB", "OceanBase", "TiDB", "Kudu", "RocketMQ", "Elasticsearch", "GaussDB", "ADB for PostgreSQL",
+    "ClickHouse", "StarRocks", "Doris", "SelectDB", "OceanBase", "TiDB", "Kudu", "RocketMQ", "Elasticsearch", "GaussDB", "ADB for PostgreSQL", "Snowflake",
   ],
   "PostgreSQL": [
     "MySQL/MariaDB/AuroraMySQL", "PostgreSQL", "AuroraPostgreSQL", "Greenplum", "Kafka", "RocketMQ", "RabbitMQ", "Iceberg", 
-    "ClickHouse", "StarRocks", "Doris", "SelectDB", "OceanBase", "Elasticsearch", "Kudu", "RagApi", "DuckDB", "PolarDB PostgreSQL", "ADB for PostgreSQL"
+    "ClickHouse", "StarRocks", "Doris", "SelectDB", "OceanBase", "Elasticsearch", "Kudu", "RagApi", "DuckDB", "PolarDB PostgreSQL", "ADB for PostgreSQL", "Snowflake"
   ],
   "AuroraPostgreSQL": [
     "MySQL/MariaDB/AuroraMySQL", "PostgreSQL", "AuroraPostgreSQL", "Greenplum", "Kafka", "RocketMQ", "RabbitMQ", "Iceberg",
-    "ClickHouse", "StarRocks", "Doris", "SelectDB", "OceanBase", "Elasticsearch", "Kudu", "RagApi", "DuckDB", "PolarDB PostgreSQL", "ADB for PostgreSQL"
+    "ClickHouse", "StarRocks", "Doris", "SelectDB", "OceanBase", "Elasticsearch", "Kudu", "RagApi", "DuckDB", "PolarDB PostgreSQL", "ADB for PostgreSQL", "Snowflake"
   ],
   "Greenplum": [
     "PostgreSQL", "AuroraPostgreSQL", "Greenplum", "ADB for PostgreSQL",
@@ -34,7 +34,7 @@ const DATA_SOURCE_LINK = {
   ],
   "SQL Server": [
     "MySQL/MariaDB/AuroraMySQL", "Oracle", "SQL Server", "Kafka", "Tunnel", "Iceberg", 
-    "StarRocks", "Doris", "SelectDB", "PostgreSQL", "GaussDB",
+    "StarRocks", "Doris", "SelectDB", "PostgreSQL", "GaussDB", "Snowflake",
   ],
   "Db2": [
     "MySQL/MariaDB/AuroraMySQL", "Kafka",

@@ -7,6 +7,7 @@ import { Doris, SelectDB } from "./doris";
 import { Kafka } from "./kafka";
 import { Tunnel } from "./tunnul";
 import { Iceberg } from "./iceberg";
+import { Snowflake } from "./snowflake";
 
 export default {
     'SQL Server': SQLServer,
@@ -28,4 +29,5 @@ export default {
     Kafka,
     Tunnel,
     Iceberg,
+    Snowflake,
 }

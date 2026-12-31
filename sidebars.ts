@@ -257,6 +257,13 @@ const sidebars: SidebarsConfig = {
             },
             {
               "type": "category",
+              "label": "OceanBase for Oracle",
+              "items": [
+                "dataMigrationAndSync/datasource_func/ObForOracle/prepare_for_obo_4x"
+              ]
+            },
+            {
+              "type": "category",
               "label": "PostgreSQL",
               "items": [
                 "dataMigrationAndSync/datasource_func/PostgreSQL/privs_for_pg",
@@ -273,6 +280,13 @@ const sidebars: SidebarsConfig = {
                 "dataMigrationAndSync/datasource_func/SqlServer/enable_sql_server_heartbeat",
                 "dataMigrationAndSync/datasource_func/SqlServer/sqlserver_ddl",
                 "dataMigrationAndSync/datasource_func/SqlServer/update_multi_pos"
+              ]
+            },
+            {
+              "type": "category",
+              "label": "Snowflake",
+              "items": [
+                "dataMigrationAndSync/datasource_func/Snowflake/privs_for_snowflake"
               ]
             },
             {
@@ -649,6 +663,7 @@ const sidebars: SidebarsConfig = {
       "type": "category",
       "label": "Release Note",
       "items": [
+        "releaseNote/rn-bladepipe-1-14-0",
         "releaseNote/rn-bladepipe-1-13-0",
         "releaseNote/rn-bladepipe-1-12-0",
         "releaseNote/rn-bladepipe-1-11-0",
