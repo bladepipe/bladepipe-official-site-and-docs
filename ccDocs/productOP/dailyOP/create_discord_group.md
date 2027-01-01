@@ -37,6 +37,6 @@ CloudCanal 通过对 Discord 服务器配置 webhook，发送告警信息到指�
 
 ### 创建成功
 
-创建成功后，依照 [配置告警](./alarm_conf.md#im-告警方式) 中的步骤，在配置中填写 webhook 等信息，并验证 IM 告警。
+创建成功后，依照 [配置告警方式](./alarm_conf.md#im-告警方式) 中的步骤，在配置中填写 webhook 等信息，并验证 IM 告警。
 
 ![](https://cloudcanal-blog-img.oss-cn-hangzhou.aliyuncs.com/docs/create_discord_group/8.png)

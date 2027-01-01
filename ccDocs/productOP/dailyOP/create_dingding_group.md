@@ -65,5 +65,5 @@ CloudCanal 通过设置钉钉群自定义机器人 webhook,发送告警信息到
 
 ### 创建成功
 
-创建成功后，依照 [配置告警](./alarm_conf.md#im-告警方式) 中的步骤，在配置中填写 webhook 等信息，并验证 IM 告警。
+创建成功后，依照 [配置告警方式](./alarm_conf.md#im-告警方式) 中的步骤，在配置中填写 webhook 等信息，并验证 IM 告警。
   ![](https://cloudcanal-blog-img.oss-cn-hangzhou.aliyuncs.com/docs/create_dingding_group/16.png)

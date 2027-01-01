@@ -185,7 +185,7 @@ CloudCanal 目前提供四种版本的产品，分别为 **社区版**、**SaaS 
     <td align="center">✔️</td>
   </tr>
   <tr>
-    <th><a href="../operation/job_manage/job_op/job_alarm">任务告警</a></th>
+    <th><a href="../productOP/dailyOP/job_alarm_advanced">任务告警</a></th>
     <td align="center">-️</td>
     <td align="center">✔️</td>
     <td align="center">✔️</td>

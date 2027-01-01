@@ -37,7 +37,7 @@ CloudCanal 具备发送语音告警能力，该能力强依赖阿里云语音服
 
 ### 设置任务告警
 
-参考 [配置任务告警](../../operation/job_manage/job_op/job_alarm.md) 文档。
+参考 [配置延迟告警](../../operation/job_manage/job_op/job_delay_alarm.md) 文档。
 
 ### Tips
 - 延迟告警只在任务增量追上之后才会触发。

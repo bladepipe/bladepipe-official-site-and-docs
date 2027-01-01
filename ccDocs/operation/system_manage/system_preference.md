@@ -28,10 +28,10 @@ CloudCanal 支持设置创建任务的偏好以及设置告警等高级功能。
 - **FEISHU**：飞书身份认证相关配置。详情请参考 [飞书身份认证](../system_manage/sso/sso_feishu.md)。
 - **WECHAT**：企业微信身份认证相关配置。详情请参考 [企业微信身份认证](../system_manage/sso/sso_wechat.md)。
 - **OIDC**：OIDC 身份认证相关配置。详情请参考 [OIDC 身份认证](../system_manage/sso/sso_oidc.md)。
-- **EMAIL_CONFIG**：设置发送告警的邮箱的相关配置，详情请参考 [配置告警](../../productOP/dailyOP/alarm_conf.md)。
+- **EMAIL_CONFIG**：设置发送告警的邮箱的相关配置，详情请参考 [配置告警方式](../../productOP/dailyOP/alarm_conf.md)。
 
 ### CloudCanal
-- **CC_IM_ALERT**：即时通讯软件（IM）告警相关设置。详情请参考 [配置告警](../../productOP/dailyOP/alarm_conf.md)。
+- **CC_IM_ALERT**：即时通讯软件（IM）告警相关设置。详情请参考 [配置告警方式](../../productOP/dailyOP/alarm_conf.md)。
 - **CC_SMS_ALERT**：短信告警相关设置。详情请参考 [配置短信告警或验证码](../../productOP/dailyOP/add_sms_alert.md)。
 - **CC_MOBILE_ALERT**：语音告警相关设置。详情请参考 [配置语音告警](../../productOP/dailyOP/add_voice_alert.md)。
 - **CC_FUNCTION**：创建同步任务时的偏好设置。配置后会默认覆盖到创建的任务配置中。

@@ -663,6 +663,7 @@ const sidebars: SidebarsConfig = {
       "type": "category",
       "label": "Release Note",
       "items": [
+        "releaseNote/rn-bladepipe-1-14-0",
         "releaseNote/rn-bladepipe-1-13-0",
         "releaseNote/rn-bladepipe-1-12-0",
         "releaseNote/rn-bladepipe-1-11-0",

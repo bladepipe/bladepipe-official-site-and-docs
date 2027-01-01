@@ -19,5 +19,5 @@ title: 创建飞书告警机器人
 ![feishu_group_3.png](https://cloudcanal-blog-img.oss-cn-hangzhou.aliyuncs.com/docs/create_feishu_group/feishu_group_3.png)
 
 ## 创建成功
-创建成功后，依照 [配置告警](./alarm_conf.md#im-告警方式) 中的步骤，在配置中填写 webhook 等信息，并验证 IM 告警。
+创建成功后，依照 [配置告警方式](./alarm_conf.md#im-告警方式) 中的步骤，在配置中填写 webhook 等信息，并验证 IM 告警。
 ![feishu_group_4.png](https://cloudcanal-blog-img.oss-cn-hangzhou.aliyuncs.com/docs/create_feishu_group/feishu_group_4.png)
